@@ -2,9 +2,18 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<!-- CSP 的樣式雜湊由 build/build.js 建置時填入。這頁沒有程式。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-AjsQ6bw+gDzgJhdfovuPWj4CNBcbn5pdstkUbvS+HzA='; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MENON：夢｜隱私權政策 Privacy Policy</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<!--
+  六種語言的隱私權政策（2026-11-27 改版，docs/store-compliance-2026-11-27.md）。
+  遊戲設定頁的連結會帶語言錨點：privacy.html#zh／#zhs／#en／#ja／#es／#ko。
+  內容要和 App Store 隱私標籤、Google Play 資料安全表單、app/patch-native.js 的 PrivacyInfo.xcprivacy 一致；改一邊就要改全部。
+  各語言內容相同，以正體中文為準（各段最後都有寫）。
+-->
 <style>
   :root { color-scheme: dark; --bg: #0e161a; --panel: #15232a; --text: #e8dcc0; --dim: #a89c82; --gold: #e0b866; --line: #d4b06233; }
   * { box-sizing: border-box; }
@@ -12,11 +21,13 @@
   main { max-width: 760px; margin: 0 auto; padding: 32px 18px 64px; }
   h1 { font-size: 1.6rem; color: var(--gold); margin: 0 0 4px; letter-spacing: .04em; }
   h2 { font-size: 1.15rem; color: var(--gold); margin: 30px 0 6px; }
+  h3 { font-size: 1rem; color: var(--gold); margin: 18px 0 4px; }
   .meta { color: var(--dim); font-size: .9rem; }
   nav { display: flex; gap: 10px; margin: 16px 0 8px; flex-wrap: wrap; }
   nav a, a { color: var(--gold); }
   nav a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; text-decoration: none; }
   section.lang { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 6px 20px 18px; margin-top: 22px; }
+  .tbl { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 8px 0; }
   th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
   th { color: var(--dim); font-weight: 600; }
@@ -26,103 +37,373 @@
 <body>
 <main>
   <h1>MENON：夢　隱私權政策</h1>
-  <div class="meta">Privacy Policy · 生效日期 Effective date：2026-10-01（2026-09-30 更新 updated）</div>
-  <nav><a href="#zh">中文</a><a href="#en">English</a><a href="delete-account.html">刪除帳號 Delete account</a></nav>
+  <div class="meta">Privacy Policy · 生效日期 Effective date：2026-11-27</div>
+  <nav><a href="#zh">正體中文</a><a href="#zhs">简体中文</a><a href="#en">English</a><a href="#ja">日本語</a><a href="#es">Español</a><a href="#ko">한국어</a><a href="terms.html">使用條款 Terms</a><a href="delete-account.html">刪除帳號 Delete account</a></nav>
 
-  <section class="lang" id="zh">
+  <!-- ===================== 正體中文 ===================== -->
+  <section class="lang" id="zh" lang="zh-Hant">
     <h2>一、簡單說</h2>
     <ul>
-      <li>不登入也能玩完整個遊戲。不登入時，我們不收集任何資料，進度只存在你的裝置上。</li>
-      <li>只有在你自己選擇開啟「雲端存檔」並登入時，才會把登入用的 Email 和遊戲進度存到雲端，用來在不同裝置之間同步進度。</li>
-      <li>為了調整遊戲平衡，遊戲會送出匿名的戰鬥數據（見下方第二節）；可以在設定裡關掉或清除。</li>
-      <li>沒有廣告、沒有跨 App 追蹤、不賣資料、不和任何人分享資料做行銷。</li>
-      <li>你隨時可以在遊戲裡刪除帳號，資料會一起刪除。</li>
+      <li>不登入也能玩完整個遊戲，進度存在你的裝置上。</li>
+      <li>只有你選擇登入「雲端存檔」時，我們才會存你的帳號與遊戲進度，用來在裝置之間同步。</li>
+      <li>匿名遊戲數據、錯誤報告都<b>不會</b>連到你的帳號；錯誤報告只有在你按下「傳送」時才會送出。</li>
+      <li>付款由 Apple 或 Google 處理，我們拿不到你的卡號。</li>
+      <li>沒有廣告、沒有跨 App 追蹤、不賣資料。</li>
+      <li>你可以隨時在遊戲裡或<a href="delete-account.html">刪除帳號頁</a>刪除帳號。</li>
     </ul>
 
     <h2>二、我們收集什麼</h2>
-    <table>
-      <tr><th>資料</th><th>什麼時候</th><th>用途</th></tr>
-      <tr><td>Email 地址</td><td>用 Email 驗證碼、Google 或 Apple 登入雲端存檔時</td><td>建立與辨識你的帳號、寄送登入驗證碼</td></tr>
-      <tr><td>帳號識別碼（一組隨機編號）</td><td>登入時自動產生</td><td>把雲端存檔對應到你的帳號</td></tr>
-      <tr><td>遊戲進度（收藏、星圖、成就、紀錄等）</td><td>登入後，進度有變動時</td><td>在你的裝置之間同步</td></tr>
-    </table>
-    <p>用 Google 或 Apple 登入時，我們只取得 Email 與帳號識別碼；用 Apple 登入並選擇「隱藏我的電子郵件」時，我們只會收到 Apple 提供的轉寄地址。我們不取得你的通訊錄、位置、相片或其他帳號資料。</p>
-    <p>音量、文字大小、語言等設定只存在你的裝置上，不會上傳。</p>
-    <h2>二之一、匿名遊戲數據</h2>
-    <p>在正式網站與 App 裡，遊戲預設會送出每場戰鬥與每局的結果：版本、平台、語言、角色、祝福、難度、遇到的敵人、回合數、失去的生命、打出了哪些牌、最後的牌組、輸贏與遊玩時間。這些資料只用一組存在你裝置上的隨機編號標示，<b>不會跟你的帳號、Email 或任何可以辨識你的資料連在一起</b>；我們不儲存位置或 IP（雲端服務的系統紀錄可能會短暫保留連線資訊）。用途只有一個：調整遊戲平衡。</p>
-    <p>你可以在「設定 → 匿名遊戲數據」關掉，或按「清除我的匿名數據」刪除這台裝置送出過的所有紀錄。</p>
+    <div class="tbl"><table>
+      <tr><th>資料</th><th>什麼時候</th><th>用途</th><th>連到帳號</th></tr>
+      <tr><td>Email 地址</td><td>用 Email 驗證碼、Google 或 Apple 登入雲端存檔時</td><td>建立與辨識帳號、寄登入驗證碼</td><td>是</td></tr>
+      <tr><td>帳號識別碼（隨機編號）</td><td>登入（含訪客帳號）時自動產生</td><td>把雲端存檔、購買紀錄對應到你的帳號</td><td>是</td></tr>
+      <tr><td>遊戲進度（收藏、星圖、成就、紀錄等）</td><td>登入後，進度有變動時</td><td>在你的裝置之間同步</td><td>是</td></tr>
+      <tr><td>排行榜暱稱與分數</td><td>你參加每日挑戰或投壺排行時</td><td>顯示排行榜</td><td>是</td></tr>
+      <tr><td>購買紀錄（商品代號、交易編號、時間）</td><td>你在 App 內購買時</td><td>交付與恢復購買的內容、處理退款</td><td>登入時是</td></tr>
+      <tr><td>提醒通知的開關與上次提醒時間</td><td>你打開提醒通知時</td><td>決定何時在裝置上排下一則提醒</td><td>否（只存在你的裝置上，不會上傳）</td></tr>
+      <tr><td>匿名遊戲數據（見第三節）</td><td>預設開啟，可以關掉</td><td>調整遊戲平衡</td><td>否</td></tr>
+      <tr><td>錯誤報告（見第四節）</td><td>只有你按「傳送錯誤報告」時</td><td>修正錯誤</td><td>否</td></tr>
+    </table></div>
+    <p>用 Google 或 Apple 登入時，我們只取得 Email 與帳號識別碼；用 Apple 登入並選擇「隱藏我的電子郵件」時，我們只會收到 Apple 的轉寄地址。我們不取得通訊錄、位置、相片、廣告識別碼（IDFA／廣告 ID）或其他帳號資料。音量、文字大小、語言等設定只存在你的裝置上。</p>
+    <p><b>付款：</b>App 內購買由 Apple App Store 或 Google Play 處理，付款資料（卡號、帳單地址）由它們依各自的隱私權政策處理，我們拿不到。</p>
+    <p><b>推播通知：</b>目前只有「提醒通知」（例如夢做到一半時隔天提醒一次），而且只有你在遊戲裡同意、系統詢問時也允許，才會收到。提醒都在你的裝置上排程（本機通知），不會送出任何資料，也不使用推播服務或裝置代碼。可以隨時在遊戲設定或系統設定關掉。通知不會用來發送廣告。如果之後改用由伺服器傳送的推播（iOS 的 Apple 推播服務、Android 的 Google Firebase 雲端通訊），我們會先更新這份政策。</p>
 
-    <h2>三、資料存放在哪裡、誰能看到</h2>
-    <p>雲端存檔使用 Supabase（資料庫與登入服務）存放，傳輸全程加密（HTTPS）。資料庫設有權限規則，每個帳號只能讀寫自己的存檔。除了提供服務所需的 Supabase，以及你選擇的登入服務（Google、Apple）之外，我們不會把資料提供給任何第三方，除非法律要求。</p>
+    <h2>三、匿名遊戲數據</h2>
+    <p>在正式網站與 App 裡，遊戲預設會送出每場戰鬥與每局的結果：版本、平台、語言、角色、祝福、難度、遇到的敵人、回合數、失去的生命、打出的牌、最後的牌組、輸贏與遊玩時間。這些資料只用一組存在你裝置上的隨機編號標示，不會跟你的帳號、Email 或任何可以辨識你的資料連在一起，只用來調整遊戲平衡。你可以在「設定 → 匿名遊戲數據」關掉，或按「清除我的匿名數據」刪除這台裝置送出過的紀錄。</p>
 
-    <h2>四、保存多久、怎麼刪除</h2>
+    <h2>四、錯誤報告</h2>
+    <p>遊戲出錯時，會在你的裝置上記下錯誤內容（最多 20 種）。記下之前就會把 Email、登入憑證、帳號編號、驗證碼和網址參數換掉。只有你在「設定 → 關於」按下「傳送錯誤報告」並確認，才會送出：版本、平台、語言、系統與瀏覽器的版本，以及錯誤內容與次數。報告<b>不含</b>帳號、Email 或裝置編號，不會連到你；送出前可以展開看完整內容。為了防止濫用，伺服器會用你的網路位址（IP）的單向雜湊計算次數，兩小時內刪除，不存 IP 原文。錯誤報告在 90 天沒有再發生後刪除。</p>
+
+    <h2>五、資料存放在哪裡、誰能看到</h2>
+    <p>帳號、雲端存檔、排行榜、匿名數據與錯誤報告存放在 Supabase（資料庫與登入服務），傳輸全程加密（HTTPS）。每個帳號只能讀寫自己的存檔。網頁版由 GitHub Pages 提供。我們只把資料交給提供服務所需的對象：Supabase、你選擇的登入服務（Google、Apple）、處理付款的 Apple／Google；啟用防機器人驗證時，Cloudflare Turnstile 會在你寄送驗證碼前檢查瀏覽器。除非法律要求，我們不會把資料提供給其他第三方，也不會出售或用來投放廣告。這些服務可能在你所在國家以外處理資料。</p>
+
+    <h2>六、保存多久、怎麼刪除</h2>
     <ul>
-      <li>資料會保存到你刪除帳號為止。</li>
-      <li><b>在遊戲裡刪除：</b>設定 → 雲端存檔 → 刪除帳號。帳號與雲端存檔會立即永久刪除。</li>
-      <li><b>不在遊戲裡刪除：</b>到 <a href="delete-account.html">刪除帳號頁</a> 輸入 Email、收驗證碼確認後，就能立即永久刪除。</li>
-      <li>只想刪除雲端上的存檔、保留帳號：設定 → 雲端存檔 → 刪除雲端存檔。</li>
-      <li>裝置上的進度：刪除 App（或清除瀏覽器網站資料）即可刪除。</li>
+      <li>帳號資料保存到你刪除帳號為止。</li>
+      <li><b>在遊戲裡：</b>設定 → 雲端存檔 → 刪除帳號（再按一次確認）。Email、帳號識別碼、雲端存檔、排行榜紀錄會立即永久刪除。</li>
+      <li><b>不打開遊戲：</b>到<a href="delete-account.html">刪除帳號頁</a>輸入 Email、收驗證碼確認後立即刪除；或寫信給我們。</li>
+      <li>只刪雲端存檔、保留帳號：設定 → 雲端存檔 → 刪除雲端存檔。</li>
+      <li>購買紀錄：刪除帳號時會刪掉和帳號的連結；交易本身由 Apple／Google 保存。若法律（例如稅務、會計）要求我們保留交易編號與時間，只保留到法定期限，不再連到你的帳號。刪除帳號不會自動取消訂閱或退款，請在 App Store／Google Play 處理。</li>
+      <li>匿名遊戲數據：180 天後刪除，也可以隨時在設定裡清除。錯誤報告：90 天沒有再發生就刪除。</li>
+      <li>裝置上的進度：刪除 App（或清除瀏覽器的網站資料）即可刪除。</li>
     </ul>
 
-    <h2>五、兒童</h2>
-    <p>本遊戲不是專為 13 歲以下兒童設計，我們不會在知情的情況下收集兒童的個人資料。如果你認為兒童在未經同意下提供了資料，請聯絡我們，我們會刪除。</p>
+    <h2>七、兒童</h2>
+    <p>本遊戲不是為 13 歲以下兒童設計（部分國家為 16 歲以下，依當地法律）。我們不會在知情的情況下收集兒童的個人資料。如果你認為兒童在未經同意下提供了資料，請聯絡我們，我們會刪除。</p>
 
-    <h2>六、你的權利</h2>
-    <p>你可以隨時查詢、更正或刪除你的資料，或停止使用雲端存檔（登出即可）。依你所在地的法律（例如個人資料保護法、GDPR），你可能還有其他權利，請聯絡我們行使。</p>
+    <h2>八、你的權利</h2>
+    <p>你可以隨時查詢、取得副本、更正或刪除你的資料，撤回同意（例如關掉匿名數據或通知），或停止使用雲端存檔。依你所在地的法律（例如臺灣個人資料保護法、歐盟／英國 GDPR、美國加州 CCPA、日本個人情報保護法、韓國個人資訊保護法），你可能還有其他權利，也可以向當地主管機關申訴。請寫信給我們行使權利，我們會在 30 天內回覆。我們處理資料的依據是：提供你要求的服務（雲端存檔、購買、通知）、你的同意（錯誤報告、通知），以及改善遊戲的正當利益（匿名數據，可以隨時關掉）。</p>
 
-    <h2>七、政策變更</h2>
-    <p>政策如有變更，會更新本頁的生效日期；重大變更會在遊戲內的更新說明中告知。</p>
+    <h2>九、政策變更</h2>
+    <p>政策變更時會更新本頁的生效日期；重大變更會在遊戲內的更新說明告知。</p>
 
-    <h2>八、聯絡我們</h2>
+    <h2>十、聯絡我們</h2>
     <p>開發者：MENON 開發者（個人開發）<br>聯絡方式：<a id="contact-zh" href="mailto:keelubusiness@gmail.com">keelubusiness@gmail.com</a></p>
   </section>
 
+  <!-- ===================== 简体中文 ===================== -->
+  <section class="lang" id="zhs" lang="zh-Hans">
+    <h2>一、简单说</h2>
+    <ul>
+      <li>不登录也能玩完整个游戏，进度保存在你的设备上。</li>
+      <li>只有你选择登录“云存档”时，我们才会保存你的账号与游戏进度，用于在设备之间同步。</li>
+      <li>匿名游戏数据、错误报告都<b>不会</b>关联到你的账号；错误报告只有在你按下“发送”时才会发送。</li>
+      <li>付款由 Apple 或 Google 处理，我们拿不到你的卡号。</li>
+      <li>没有广告、没有跨 App 追踪、不出售数据。</li>
+      <li>你可以随时在游戏里或<a href="delete-account.html">删除账号页</a>删除账号。</li>
+    </ul>
+
+    <h2>二、我们收集什么</h2>
+    <div class="tbl"><table>
+      <tr><th>数据</th><th>什么时候</th><th>用途</th><th>关联账号</th></tr>
+      <tr><td>Email 地址</td><td>用 Email 验证码、Google 或 Apple 登录云存档时</td><td>建立与识别账号、发送登录验证码</td><td>是</td></tr>
+      <tr><td>账号标识符（随机编号）</td><td>登录（含访客账号）时自动生成</td><td>把云存档、购买记录对应到你的账号</td><td>是</td></tr>
+      <tr><td>游戏进度（收藏、星图、成就、记录等）</td><td>登录后，进度有变动时</td><td>在你的设备之间同步</td><td>是</td></tr>
+      <tr><td>排行榜昵称与分数</td><td>你参加每日挑战或投壶排行时</td><td>显示排行榜</td><td>是</td></tr>
+      <tr><td>购买记录（商品代号、交易编号、时间）</td><td>你在 App 内购买时</td><td>交付与恢复购买的内容、处理退款</td><td>登录时是</td></tr>
+      <tr><td>提醒通知的开关与上次提醒时间</td><td>你打开提醒通知时</td><td>决定何时在设备上排下一条提醒</td><td>否（只存在你的设备上，不会上传）</td></tr>
+      <tr><td>匿名游戏数据（见第三节）</td><td>默认开启，可以关闭</td><td>调整游戏平衡</td><td>否</td></tr>
+      <tr><td>错误报告（见第四节）</td><td>只有你按“发送错误报告”时</td><td>修正错误</td><td>否</td></tr>
+    </table></div>
+    <p>用 Google 或 Apple 登录时，我们只获取 Email 与账号标识符；用 Apple 登录并选择“隐藏邮件地址”时，我们只会收到 Apple 的转发地址。我们不获取通讯录、位置、照片、广告标识符（IDFA／广告 ID）或其他账号数据。音量、文字大小、语言等设置只保存在你的设备上。</p>
+    <p><b>付款：</b>App 内购买由 Apple App Store 或 Google Play 处理，付款数据（卡号、账单地址）由它们依各自的隐私政策处理，我们拿不到。</p>
+    <p><b>推送通知：</b>目前只有“提醒通知”（例如梦做到一半时隔天提醒一次），而且只有你在游戏里同意、系统询问时也允许，才会收到。提醒都在你的设备上排程（本地通知），不会发送任何数据，也不使用推送服务或设备令牌。可以随时在游戏设置或系统设置关闭。通知不会用于发送广告。如果之后改用由服务器发送的推送（iOS 的 Apple 推送服务、Android 的 Google Firebase 云消息传递），我们会先更新本政策。</p>
+
+    <h2>三、匿名游戏数据</h2>
+    <p>在正式网站与 App 里，游戏默认会发送每场战斗与每局的结果：版本、平台、语言、角色、祝福、难度、遇到的敌人、回合数、失去的生命、打出的牌、最后的牌组、输赢与游玩时间。这些数据只用一组保存在你设备上的随机编号标示，不会与你的账号、Email 或任何可以识别你的数据关联，只用于调整游戏平衡。你可以在“设置 → 匿名游戏数据”关闭，或按“清除我的匿名数据”删除这台设备发送过的记录。</p>
+
+    <h2>四、错误报告</h2>
+    <p>游戏出错时，会在你的设备上记下错误内容（最多 20 种）。记下之前就会把 Email、登录凭证、账号编号、验证码和网址参数替换掉。只有你在“设置 → 关于”按下“发送错误报告”并确认，才会发送：版本、平台、语言、系统与浏览器的版本，以及错误内容与次数。报告<b>不含</b>账号、Email 或设备编号，不会关联到你；发送前可以展开查看完整内容。为了防止滥用，服务器会用你的网络地址（IP）的单向哈希计算次数，两小时内删除，不保存 IP 原文。错误报告在 90 天没有再发生后删除。</p>
+
+    <h2>五、数据存放在哪里、谁能看到</h2>
+    <p>账号、云存档、排行榜、匿名数据与错误报告存放在 Supabase（数据库与登录服务），传输全程加密（HTTPS）。每个账号只能读写自己的存档。网页版由 GitHub Pages 提供。我们只把数据交给提供服务所需的对象：Supabase、你选择的登录服务（Google、Apple）、处理付款的 Apple／Google；启用防机器人验证时，Cloudflare Turnstile 会在你发送验证码前检查浏览器。除非法律要求，我们不会把数据提供给其他第三方，也不会出售或用于投放广告。这些服务可能在你所在国家以外处理数据。</p>
+
+    <h2>六、保存多久、怎么删除</h2>
+    <ul>
+      <li>账号数据保存到你删除账号为止。</li>
+      <li><b>在游戏里：</b>设置 → 云存档 → 删除账号（再按一次确认）。Email、账号标识符、云存档、排行榜记录会立即永久删除。</li>
+      <li><b>不打开游戏：</b>到<a href="delete-account.html">删除账号页</a>输入 Email、收验证码确认后立即删除；或写信给我们。</li>
+      <li>只删云存档、保留账号：设置 → 云存档 → 删除云存档。</li>
+      <li>购买记录：删除账号时会删除与账号的关联；交易本身由 Apple／Google 保存。若法律（例如税务、会计）要求我们保留交易编号与时间，只保留到法定期限，不再关联到你的账号。删除账号不会自动取消订阅或退款，请在 App Store／Google Play 处理。</li>
+      <li>匿名游戏数据：180 天后删除，也可以随时在设置里清除。错误报告：90 天没有再发生就删除。</li>
+      <li>设备上的进度：删除 App（或清除浏览器的网站数据）即可删除。</li>
+    </ul>
+
+    <h2>七、儿童</h2>
+    <p>本游戏不是为 13 岁以下儿童设计（部分国家为 16 岁以下，依当地法律）。我们不会在知情的情况下收集儿童的个人信息。如果你认为儿童在未经同意下提供了数据，请联系我们，我们会删除。</p>
+
+    <h2>八、你的权利</h2>
+    <p>你可以随时查询、获取副本、更正或删除你的数据，撤回同意（例如关闭匿名数据或通知），或停止使用云存档。依你所在地的法律，你可能还有其他权利，也可以向当地主管机关投诉。请写信给我们行使权利，我们会在 30 天内回复。我们处理数据的依据是：提供你要求的服务（云存档、购买、通知）、你的同意（错误报告、通知），以及改善游戏的正当利益（匿名数据，可以随时关闭）。</p>
+
+    <h2>九、政策变更</h2>
+    <p>政策变更时会更新本页的生效日期；重大变更会在游戏内的更新说明告知。各语言版本内容相同，如有出入，以正体中文版为准。</p>
+
+    <h2>十、联系我们</h2>
+    <p>开发者：MENON 开发者（个人开发）<br>联系方式：<a id="contact-zhs" href="mailto:keelubusiness@gmail.com">keelubusiness@gmail.com</a></p>
+  </section>
+
+  <!-- ===================== English ===================== -->
   <section class="lang" id="en" lang="en">
     <h2>1. In short</h2>
     <ul>
-      <li>You can play the whole game without signing in. Without signing in, we collect no data; your progress stays on your device.</li>
-      <li>Only if you choose to turn on Cloud Save and sign in do we store your sign-in email and game progress in the cloud, to sync your progress between devices.</li>
-      <li>To balance the game, anonymous battle data is sent (see section 2a); you can turn it off or delete it in Settings.</li>
-      <li>No ads, no cross-app tracking, no selling of data, no sharing for marketing.</li>
-      <li>You can delete your account in the game at any time, and your data is deleted with it.</li>
+      <li>You can play the whole game without signing in. Your progress stays on your device.</li>
+      <li>Only if you choose to sign in to Cloud Save do we store your account and game progress, to sync between your devices.</li>
+      <li>Anonymous game data and error reports are <b>never</b> linked to your account. Error reports are only sent when you tap “Send”.</li>
+      <li>Payments are handled by Apple or Google. We never see your card number.</li>
+      <li>No ads, no cross-app tracking, no selling of data.</li>
+      <li>You can delete your account at any time in the game or on the <a href="delete-account.html">account deletion page</a>.</li>
     </ul>
 
     <h2>2. What we collect</h2>
-    <table>
-      <tr><th>Data</th><th>When</th><th>Purpose</th></tr>
-      <tr><td>Email address</td><td>When you sign in to Cloud Save with an email code, Google or Apple</td><td>Create and identify your account; send sign-in codes</td></tr>
-      <tr><td>Account ID (a random identifier)</td><td>Created automatically when you sign in</td><td>Link your cloud save to your account</td></tr>
-      <tr><td>Game progress (collection, star map, achievements, records, etc.)</td><td>After signing in, when your progress changes</td><td>Sync between your devices</td></tr>
-    </table>
-    <p>With Google or Apple sign-in we receive only your email and account ID. If you use Sign in with Apple and choose "Hide My Email", we receive only Apple's relay address. We do not access your contacts, location, photos or any other account data.</p>
-    <p>Settings such as volume, text size and language stay on your device and are never uploaded.</p>
-    <h2>2a. Anonymous game data</h2>
-    <p>On the official site and in the app, the game sends the results of each battle and run by default: version, platform, language, hero, blessing, difficulty, enemies met, turns, HP lost, cards played, final deck, win or loss, and play time. This data is labelled only with a random identifier stored on your device and is <b>never linked to your account, email or anything that identifies you</b>; we do not store location or IP addresses (our cloud provider's system logs may briefly keep connection details). It is used for one purpose: balancing the game.</p>
-    <p>You can turn it off in Settings → Anonymous game data, or tap “Delete my anonymous data” to remove everything your device has sent.</p>
+    <div class="tbl"><table>
+      <tr><th>Data</th><th>When</th><th>Purpose</th><th>Linked to account</th></tr>
+      <tr><td>Email address</td><td>When you sign in to Cloud Save with an email code, Google or Apple</td><td>Create and identify your account; send sign-in codes</td><td>Yes</td></tr>
+      <tr><td>Account ID (a random identifier)</td><td>Created when you sign in (including guest accounts)</td><td>Link your cloud save and purchases to your account</td><td>Yes</td></tr>
+      <tr><td>Game progress (collection, star map, achievements, records, etc.)</td><td>After signing in, when your progress changes</td><td>Sync between your devices</td><td>Yes</td></tr>
+      <tr><td>Leaderboard name and score</td><td>When you take part in the daily challenge or Kottabos board</td><td>Show leaderboards</td><td>Yes</td></tr>
+      <tr><td>Purchase records (product ID, transaction ID, time)</td><td>When you buy something in the app</td><td>Deliver and restore purchases; handle refunds</td><td>If signed in</td></tr>
+      <tr><td>Reminder on/off setting and time of the last reminder</td><td>When you turn reminders on</td><td>Decide when to schedule the next reminder on your device</td><td>No (kept only on your device, never uploaded)</td></tr>
+      <tr><td>Anonymous game data (section 3)</td><td>On by default; you can turn it off</td><td>Balance the game</td><td>No</td></tr>
+      <tr><td>Error reports (section 4)</td><td>Only when you tap “Send error report”</td><td>Fix bugs</td><td>No</td></tr>
+    </table></div>
+    <p>With Google or Apple sign-in we receive only your email and account ID. If you use Sign in with Apple and choose “Hide My Email”, we receive only Apple's relay address. We do not access your contacts, location, photos, advertising identifier (IDFA / Advertising ID) or other account data. Settings such as volume, text size and language stay on your device.</p>
+    <p><b>Payments:</b> in-app purchases are processed by the Apple App Store or Google Play. Your payment details (card number, billing address) are handled by them under their own privacy policies; we never receive them.</p>
+    <p><b>Push notifications:</b> right now the game only sends reminders (for example, one reminder the next day if you leave a dream halfway), and only if you agree in the game and allow them when your device asks. Reminders are scheduled on your device (local notifications): no data is sent, and no push service or device token is used. You can turn them off at any time in the game's settings or your device settings. Notifications are never used for advertising. If we ever switch to server-sent push notifications (the Apple Push Notification service on iOS, Google's Firebase Cloud Messaging on Android), we will update this policy first.</p>
 
-    <h2>3. Where data is stored and who can see it</h2>
-    <p>Cloud saves are stored with Supabase (database and authentication service). All traffic is encrypted (HTTPS). Database rules ensure each account can only read and write its own save. Apart from Supabase, which provides the service, and the sign-in provider you choose (Google, Apple), we do not share your data with any third party unless required by law.</p>
+    <h2>3. Anonymous game data</h2>
+    <p>On the official site and in the app, the game sends the results of each battle and run by default: version, platform, language, hero, blessing, difficulty, enemies met, turns, HP lost, cards played, final deck, win or loss, and play time. This data is labelled only with a random identifier stored on your device, is never linked to your account, email or anything that identifies you, and is used only to balance the game. Turn it off in Settings → Anonymous game data, or tap “Delete my anonymous data” to remove what your device has sent.</p>
 
-    <h2>4. Retention and deletion</h2>
+    <h2>4. Error reports</h2>
+    <p>When something goes wrong, the game notes the error on your device (up to 20 kinds). Before it is saved, emails, sign-in credentials, account IDs, codes and URL parameters are removed. It is sent only if you tap “Send error report” in Settings → About and confirm: version, platform, language, OS and browser version, and the error text and count. Reports contain <b>no</b> account, email or device ID and are never linked to you; you can view the full content before sending. To prevent abuse, the server counts requests using a one-way hash of your network (IP) address, deleted within two hours; the IP address itself is not stored. Error reports are deleted once an error has not occurred for 90 days.</p>
+
+    <h2>5. Where data is stored and who can see it</h2>
+    <p>Accounts, cloud saves, leaderboards, anonymous data and error reports are stored with Supabase (database and authentication service). All traffic is encrypted (HTTPS), and each account can only read and write its own save. The web version is hosted on GitHub Pages. We share data only with those needed to provide the service: Supabase, the sign-in provider you choose (Google, Apple), Apple / Google for payments, and, when bot protection is enabled, Cloudflare Turnstile, which checks your browser before a sign-in code is sent. We do not share data with any other third party unless required by law, and we never sell it or use it for advertising. These providers may process data outside your country.</p>
+
+    <h2>6. Retention and deletion</h2>
     <ul>
-      <li>Data is kept until you delete your account.</li>
-      <li><b>In the game:</b> Settings → Cloud Save → Delete account. Your account and cloud save are permanently deleted immediately.</li>
-      <li><b>Outside the game:</b> on the <a href="delete-account.html">Account deletion</a> page, enter your email and confirm with the code we send you. Your account is deleted immediately and permanently.</li>
+      <li>Account data is kept until you delete your account.</li>
+      <li><b>In the game:</b> Settings → Cloud Save → Delete account (tap again to confirm). Your email, account ID, cloud save and leaderboard entries are permanently deleted immediately.</li>
+      <li><b>Without the game:</b> on the <a href="delete-account.html">account deletion page</a>, enter your email and confirm with the code we send; or email us.</li>
       <li>To delete only your cloud save and keep the account: Settings → Cloud Save → Delete cloud save.</li>
+      <li>Purchase records: deleting your account removes their link to you; the transactions themselves are kept by Apple / Google. If the law (for example tax or accounting rules) requires us to keep transaction IDs and dates, we keep them only for the legal period and no longer linked to your account. Deleting your account does not cancel subscriptions or issue refunds; manage those in the App Store / Google Play.</li>
+      <li>Anonymous game data is deleted after 180 days, or any time from Settings. Error reports are deleted once an error has not occurred for 90 days.</li>
       <li>Progress on your device: uninstall the app (or clear the site data in your browser).</li>
     </ul>
 
-    <h2>5. Children</h2>
-    <p>The game is not directed at children under 13, and we do not knowingly collect personal data from children. If you believe a child has provided data without consent, contact us and we will delete it.</p>
+    <h2>7. Children</h2>
+    <p>The game is not directed at children under 13 (or under 16 where local law requires). We do not knowingly collect personal data from children. If you believe a child has provided data without consent, contact us and we will delete it.</p>
 
-    <h2>6. Your rights</h2>
-    <p>You can access, correct or delete your data at any time, or stop using Cloud Save by signing out. Depending on where you live (for example under the GDPR), you may have additional rights; contact us to exercise them.</p>
+    <h2>8. Your rights</h2>
+    <p>You can access, get a copy of, correct or delete your data, withdraw consent (for example by turning off anonymous data or notifications), or stop using Cloud Save at any time. Depending on where you live (for example under the GDPR / UK GDPR, CCPA, or the privacy laws of Taiwan, Japan or Korea), you may have additional rights, including complaining to your local authority. Email us to exercise them; we reply within 30 days. We process data to provide the services you ask for (cloud save, purchases, notifications), with your consent (error reports, notifications), and for our legitimate interest in improving the game (anonymous data, which you can turn off).</p>
 
-    <h2>7. Changes</h2>
-    <p>If this policy changes, we will update the effective date on this page, and announce significant changes in the in-game update notes.</p>
+    <h2>9. Changes</h2>
+    <p>If this policy changes, we update the effective date on this page and announce significant changes in the in-game update notes. All language versions have the same content; if they differ, the Traditional Chinese version prevails.</p>
 
-    <h2>8. Contact</h2>
+    <h2>10. Contact</h2>
     <p>Developer: the MENON developer (independent)<br>Contact: <a id="contact-en" href="mailto:keelubusiness@gmail.com">keelubusiness@gmail.com</a></p>
+  </section>
+
+  <!-- ===================== 日本語 ===================== -->
+  <section class="lang" id="ja" lang="ja">
+    <h2>1. 概要</h2>
+    <ul>
+      <li>ログインしなくてもゲームをすべて遊べます。進行状況は端末に保存されます。</li>
+      <li>「クラウドセーブ」にログインした場合のみ、端末間で同期するためにアカウントと進行状況を保存します。</li>
+      <li>匿名のゲームデータとエラーレポートはアカウントと<b>結び付けません</b>。エラーレポートは「送信」を押したときだけ送られます。</li>
+      <li>支払いは Apple または Google が処理します。カード番号を私たちが知ることはありません。</li>
+      <li>広告なし、アプリをまたいだトラッキングなし、データの販売なし。</li>
+      <li>ゲーム内または<a href="delete-account.html">アカウント削除ページ</a>から、いつでもアカウントを削除できます。</li>
+    </ul>
+
+    <h2>2. 収集するデータ</h2>
+    <div class="tbl"><table>
+      <tr><th>データ</th><th>いつ</th><th>目的</th><th>アカウントとの結び付き</th></tr>
+      <tr><td>メールアドレス</td><td>メール認証コード、Google、Apple でクラウドセーブにログインしたとき</td><td>アカウントの作成と識別、認証コードの送信</td><td>あり</td></tr>
+      <tr><td>アカウント ID（ランダムな番号）</td><td>ログイン時（ゲストアカウントを含む）に自動作成</td><td>クラウドセーブと購入記録をアカウントに結び付ける</td><td>あり</td></tr>
+      <tr><td>進行状況（コレクション、星図、実績、記録など）</td><td>ログイン後、進行状況が変わったとき</td><td>端末間の同期</td><td>あり</td></tr>
+      <tr><td>ランキングの名前とスコア</td><td>デイリーチャレンジやコッタボスのランキングに参加したとき</td><td>ランキングの表示</td><td>あり</td></tr>
+      <tr><td>購入記録（商品 ID、取引 ID、日時）</td><td>アプリ内で購入したとき</td><td>購入内容の付与と復元、返金対応</td><td>ログイン時はあり</td></tr>
+      <tr><td>お知らせ通知のオン／オフと前回の通知時刻</td><td>お知らせ通知をオンにしたとき</td><td>次の通知を端末内でいつ予約するかの判断</td><td>なし（端末内にだけ保存し、送信しません）</td></tr>
+      <tr><td>匿名ゲームデータ（第 3 項）</td><td>初期設定でオン、オフにできます</td><td>ゲームバランスの調整</td><td>なし</td></tr>
+      <tr><td>エラーレポート（第 4 項）</td><td>「エラーレポートを送信」を押したときだけ</td><td>不具合の修正</td><td>なし</td></tr>
+    </table></div>
+    <p>Google または Apple でログインした場合、受け取るのはメールアドレスとアカウント ID だけです。Apple でサインインし「メールを非公開」を選んだ場合は、Apple の転送用アドレスだけを受け取ります。連絡先、位置情報、写真、広告識別子（IDFA／広告 ID）などにはアクセスしません。音量、文字サイズ、言語などの設定は端末にだけ保存されます。</p>
+    <p><b>支払い：</b>アプリ内購入は Apple App Store または Google Play が処理し、支払い情報（カード番号、請求先住所）はそれぞれのプライバシーポリシーに従って扱われます。私たちは受け取りません。</p>
+    <p><b>プッシュ通知：</b>現在は「お知らせ通知」（夢を途中でやめたとき翌日に一度知らせる、など）だけで、ゲーム内で同意し、端末の確認でも許可した場合にのみ届きます。通知はすべて端末内で予約するローカル通知で、データは送信せず、プッシュサービスや端末トークンも使いません。ゲームの設定または端末の設定でいつでもオフにできます。通知を広告に使うことはありません。今後サーバーから送るプッシュ通知（iOS は Apple プッシュ通知サービス、Android は Google の Firebase Cloud Messaging）に切り替える場合は、先にこのポリシーを更新します。</p>
+
+    <h2>3. 匿名ゲームデータ</h2>
+    <p>公式サイトとアプリでは、初期設定で各戦闘と各プレイの結果（バージョン、プラットフォーム、言語、キャラクター、祝福、難易度、出会った敵、ターン数、失った HP、使ったカード、最終デッキ、勝敗、プレイ時間）を送信します。これらは端末に保存されたランダムな番号だけで区別され、アカウントやメールアドレスなど個人を識別できる情報とは結び付けず、ゲームバランスの調整にだけ使います。「設定 → 匿名ゲームデータ」でオフにしたり、「匿名データを消去」でこの端末が送った記録を削除したりできます。</p>
+
+    <h2>4. エラーレポート</h2>
+    <p>不具合が起きると、端末にエラー内容を記録します（最大 20 種類）。記録する前に、メールアドレス、ログイン情報、アカウント番号、認証コード、URL のパラメータを取り除きます。「設定 → このゲームについて」で「エラーレポートを送信」を押して確認したときだけ、バージョン、プラットフォーム、言語、OS とブラウザのバージョン、エラー内容と回数を送ります。レポートにはアカウント、メールアドレス、端末 ID を<b>含まず</b>、あなたとは結び付きません。送信前に全文を確認できます。不正利用を防ぐため、サーバーは IP アドレスの一方向ハッシュで回数を数え、2 時間以内に削除します。IP アドレスそのものは保存しません。エラーレポートは、そのエラーが 90 日間起きなければ削除します。</p>
+
+    <h2>5. 保存場所と閲覧できる人</h2>
+    <p>アカウント、クラウドセーブ、ランキング、匿名データ、エラーレポートは Supabase（データベースと認証サービス）に保存され、通信はすべて暗号化（HTTPS）されます。各アカウントは自分のセーブだけを読み書きできます。ウェブ版は GitHub Pages で公開しています。データを渡すのはサービスの提供に必要な相手だけです：Supabase、選んだログインサービス（Google、Apple）、支払いを担う Apple／Google、そしてボット対策を有効にした場合に認証コード送信前にブラウザを確認する Cloudflare Turnstile。法律で求められる場合を除き、その他の第三者には提供せず、販売や広告にも使いません。これらの事業者はお住まいの国以外でデータを処理することがあります。</p>
+
+    <h2>6. 保存期間と削除</h2>
+    <ul>
+      <li>アカウントのデータは、アカウントを削除するまで保存します。</li>
+      <li><b>ゲーム内：</b>設定 → クラウドセーブ → アカウント削除（もう一度押して確認）。メールアドレス、アカウント ID、クラウドセーブ、ランキング記録をただちに完全に削除します。</li>
+      <li><b>ゲームを開かずに：</b><a href="delete-account.html">アカウント削除ページ</a>でメールアドレスを入力し、届いたコードで確認するとすぐ削除されます。メールでのご依頼も受け付けます。</li>
+      <li>クラウドセーブだけ削除してアカウントを残す：設定 → クラウドセーブ → クラウドセーブを削除。</li>
+      <li>購入記録：アカウントを削除するとアカウントとの結び付きを削除します。取引そのものは Apple／Google が保管します。税務・会計など法律で保存が必要な場合は、取引 ID と日時を法定期間だけ、アカウントと結び付けずに保存します。アカウントを削除しても定期購入の解約や返金は行われません。App Store／Google Play で手続きしてください。</li>
+      <li>匿名ゲームデータは 180 日後に削除され、設定からいつでも消去できます。エラーレポートは 90 日間起きなければ削除します。</li>
+      <li>端末内の進行状況：アプリを削除する（またはブラウザのサイトデータを消去する）と削除されます。</li>
+    </ul>
+
+    <h2>7. 子ども</h2>
+    <p>本ゲームは 13 歳未満（国の法律によっては 16 歳未満）の子どもを対象としていません。子どもの個人情報を知りながら収集することはありません。同意なく子どもがデータを提供したと思われる場合はご連絡ください。削除します。</p>
+
+    <h2>8. あなたの権利</h2>
+    <p>自分のデータの開示、コピーの取得、訂正、削除、同意の撤回（匿名データや通知をオフにするなど）、クラウドセーブの利用停止はいつでもできます。お住まいの地域の法律（個人情報保護法、GDPR など）により、監督機関への申し立てを含む他の権利がある場合があります。権利の行使はメールでご連絡ください。30 日以内に返信します。データは、ご依頼のサービス（クラウドセーブ、購入、通知）の提供、あなたの同意（エラーレポート、通知）、ゲーム改善という正当な利益（匿名データ。オフにできます）に基づいて取り扱います。</p>
+
+    <h2>9. 変更</h2>
+    <p>本ポリシーを変更した場合は、このページの施行日を更新し、重要な変更はゲーム内の更新情報でお知らせします。各言語版の内容は同じですが、相違がある場合は繁体字中国語版を優先します。</p>
+
+    <h2>10. お問い合わせ</h2>
+    <p>開発者：MENON 開発者（個人開発）<br>連絡先：<a id="contact-ja" href="mailto:keelubusiness@gmail.com">keelubusiness@gmail.com</a></p>
+  </section>
+
+  <!-- ===================== Español ===================== -->
+  <section class="lang" id="es" lang="es">
+    <h2>1. En resumen</h2>
+    <ul>
+      <li>Puedes jugar todo el juego sin iniciar sesión. Tu progreso se guarda en tu dispositivo.</li>
+      <li>Solo si decides iniciar sesión en el Guardado en la nube guardamos tu cuenta y tu progreso, para sincronizar entre tus dispositivos.</li>
+      <li>Los datos de juego anónimos y los informes de errores <b>nunca</b> se vinculan a tu cuenta. Los informes de errores solo se envían cuando tocas «Enviar».</li>
+      <li>Los pagos los gestiona Apple o Google. Nunca vemos el número de tu tarjeta.</li>
+      <li>Sin anuncios, sin seguimiento entre apps, sin venta de datos.</li>
+      <li>Puedes eliminar tu cuenta en cualquier momento desde el juego o en la <a href="delete-account.html">página de eliminación de cuenta</a>.</li>
+    </ul>
+
+    <h2>2. Qué recopilamos</h2>
+    <div class="tbl"><table>
+      <tr><th>Dato</th><th>Cuándo</th><th>Finalidad</th><th>Vinculado a la cuenta</th></tr>
+      <tr><td>Correo electrónico</td><td>Al iniciar sesión en el Guardado en la nube con un código por correo, Google o Apple</td><td>Crear e identificar tu cuenta; enviar códigos de acceso</td><td>Sí</td></tr>
+      <tr><td>ID de cuenta (un identificador aleatorio)</td><td>Se crea al iniciar sesión (también en cuentas de invitado)</td><td>Vincular tu guardado y tus compras a tu cuenta</td><td>Sí</td></tr>
+      <tr><td>Progreso del juego (colección, mapa estelar, logros, récords, etc.)</td><td>Tras iniciar sesión, cuando cambia tu progreso</td><td>Sincronizar entre tus dispositivos</td><td>Sí</td></tr>
+      <tr><td>Nombre y puntuación en clasificaciones</td><td>Cuando participas en el desafío diario o en la clasificación de Kótabos</td><td>Mostrar clasificaciones</td><td>Sí</td></tr>
+      <tr><td>Registros de compra (ID del producto, ID de la transacción, fecha)</td><td>Cuando compras algo en la app</td><td>Entregar y restaurar compras; gestionar reembolsos</td><td>Si has iniciado sesión</td></tr>
+      <tr><td>Ajuste de recordatorios (activado/desactivado) y hora del último recordatorio</td><td>Cuando activas los recordatorios</td><td>Decidir cuándo programar el siguiente recordatorio en tu dispositivo</td><td>No (se guarda solo en tu dispositivo y nunca se sube)</td></tr>
+      <tr><td>Datos de juego anónimos (sección 3)</td><td>Activados por defecto; puedes desactivarlos</td><td>Equilibrar el juego</td><td>No</td></tr>
+      <tr><td>Informes de errores (sección 4)</td><td>Solo cuando tocas «Enviar informe de errores»</td><td>Corregir errores</td><td>No</td></tr>
+    </table></div>
+    <p>Con Google o Apple solo recibimos tu correo y tu ID de cuenta. Si usas «Iniciar sesión con Apple» y eliges «Ocultar mi correo», solo recibimos la dirección de reenvío de Apple. No accedemos a tus contactos, ubicación, fotos, identificador de publicidad (IDFA / ID de publicidad) ni a otros datos de tu cuenta. Ajustes como el volumen, el tamaño del texto o el idioma se quedan en tu dispositivo.</p>
+    <p><b>Pagos:</b> las compras dentro de la app las procesan Apple App Store o Google Play. Tus datos de pago (número de tarjeta, dirección de facturación) los tratan ellos según sus propias políticas de privacidad; nosotros nunca los recibimos.</p>
+    <p><b>Notificaciones push:</b> por ahora el juego solo envía recordatorios (por ejemplo, uno al día siguiente si dejas un sueño a medias), y solo si aceptas en el juego y los permites cuando tu dispositivo lo pregunta. Los recordatorios se programan en tu dispositivo (notificaciones locales): no se envía ningún dato ni se usa ningún servicio push ni token del dispositivo. Puedes desactivarlos en cualquier momento en los ajustes del juego o del dispositivo. Las notificaciones nunca se usan para publicidad. Si en el futuro pasamos a notificaciones push enviadas desde un servidor (el servicio de notificaciones push de Apple en iOS, Firebase Cloud Messaging de Google en Android), actualizaremos antes esta política.</p>
+
+    <h2>3. Datos de juego anónimos</h2>
+    <p>En el sitio oficial y en la app, el juego envía por defecto el resultado de cada combate y cada partida: versión, plataforma, idioma, personaje, bendición, dificultad, enemigos, turnos, vida perdida, cartas jugadas, mazo final, victoria o derrota y tiempo de juego. Estos datos solo llevan un identificador aleatorio guardado en tu dispositivo, nunca se vinculan a tu cuenta, tu correo ni a nada que te identifique, y solo se usan para equilibrar el juego. Desactívalos en Ajustes → Datos de juego anónimos, o toca «Borrar mis datos anónimos» para eliminar lo que tu dispositivo haya enviado.</p>
+
+    <h2>4. Informes de errores</h2>
+    <p>Cuando algo falla, el juego anota el error en tu dispositivo (hasta 20 tipos). Antes de guardarlo se eliminan correos, credenciales de acceso, ID de cuenta, códigos y parámetros de URL. Solo se envía si tocas «Enviar informe de errores» en Ajustes → Acerca de y lo confirmas: versión, plataforma, idioma, versión del sistema y del navegador, y el texto y número de veces del error. Los informes <b>no</b> contienen cuenta, correo ni ID del dispositivo y nunca se vinculan a ti; puedes ver el contenido completo antes de enviarlo. Para evitar abusos, el servidor cuenta las solicitudes con un hash unidireccional de tu dirección IP, que se borra en menos de dos horas; la IP en sí no se guarda. Los informes se eliminan cuando un error lleva 90 días sin repetirse.</p>
+
+    <h2>5. Dónde se guardan los datos y quién los ve</h2>
+    <p>Las cuentas, guardados en la nube, clasificaciones, datos anónimos e informes de errores se guardan en Supabase (servicio de base de datos y autenticación). Todo el tráfico está cifrado (HTTPS) y cada cuenta solo puede leer y escribir su propio guardado. La versión web se aloja en GitHub Pages. Solo compartimos datos con quienes hacen falta para prestar el servicio: Supabase, el proveedor de inicio de sesión que elijas (Google, Apple), Apple / Google para pagos y, si la protección contra bots está activada, Cloudflare Turnstile, que comprueba tu navegador antes de enviar un código de acceso. No compartimos datos con ningún otro tercero salvo obligación legal, y nunca los vendemos ni los usamos para publicidad. Estos proveedores pueden tratar datos fuera de tu país.</p>
+
+    <h2>6. Conservación y eliminación</h2>
+    <ul>
+      <li>Los datos de la cuenta se conservan hasta que la eliminas.</li>
+      <li><b>En el juego:</b> Ajustes → Guardado en la nube → Eliminar cuenta (toca otra vez para confirmar). Tu correo, ID de cuenta, guardado en la nube y entradas en clasificaciones se eliminan de forma inmediata y permanente.</li>
+      <li><b>Sin el juego:</b> en la <a href="delete-account.html">página de eliminación de cuenta</a>, escribe tu correo y confirma con el código que te enviamos; o escríbenos.</li>
+      <li>Para eliminar solo el guardado y conservar la cuenta: Ajustes → Guardado en la nube → Eliminar guardado en la nube.</li>
+      <li>Registros de compra: al eliminar la cuenta se borra su vínculo contigo; las transacciones las conservan Apple / Google. Si la ley (por ejemplo, normas fiscales o contables) nos obliga a conservar el ID y la fecha de una transacción, lo haremos solo durante el plazo legal y sin vínculo con tu cuenta. Eliminar la cuenta no cancela suscripciones ni genera reembolsos; gestiónalos en App Store / Google Play.</li>
+      <li>Los datos de juego anónimos se eliminan a los 180 días, o cuando quieras desde Ajustes. Los informes de errores se eliminan cuando un error lleva 90 días sin repetirse.</li>
+      <li>Progreso en tu dispositivo: desinstala la app (o borra los datos del sitio en tu navegador).</li>
+    </ul>
+
+    <h2>7. Menores</h2>
+    <p>El juego no está dirigido a menores de 13 años (o de 16 donde la ley local lo exija). No recopilamos a sabiendas datos personales de menores. Si crees que un menor nos ha dado datos sin consentimiento, contáctanos y los eliminaremos.</p>
+
+    <h2>8. Tus derechos</h2>
+    <p>Puedes acceder a tus datos, obtener una copia, corregirlos o eliminarlos, retirar tu consentimiento (por ejemplo, desactivando los datos anónimos o las notificaciones) o dejar de usar el Guardado en la nube en cualquier momento. Según dónde vivas (por ejemplo, con el RGPD), puedes tener otros derechos, como reclamar ante tu autoridad de protección de datos. Escríbenos para ejercerlos; respondemos en 30 días. Tratamos los datos para prestar los servicios que pides (guardado en la nube, compras, notificaciones), con tu consentimiento (informes de errores, notificaciones) y por nuestro interés legítimo en mejorar el juego (datos anónimos, que puedes desactivar).</p>
+
+    <h2>9. Cambios</h2>
+    <p>Si esta política cambia, actualizaremos la fecha de entrada en vigor y anunciaremos los cambios importantes en las notas de actualización del juego. Todas las versiones de idioma tienen el mismo contenido; si difieren, prevalece la versión en chino tradicional.</p>
+
+    <h2>10. Contacto</h2>
+    <p>Desarrollador: el desarrollador de MENON (independiente)<br>Contacto: <a id="contact-es" href="mailto:keelubusiness@gmail.com">keelubusiness@gmail.com</a></p>
+  </section>
+
+  <!-- ===================== 한국어 ===================== -->
+  <section class="lang" id="ko" lang="ko">
+    <h2>1. 요약</h2>
+    <ul>
+      <li>로그인하지 않아도 게임 전체를 플레이할 수 있습니다. 진행 상황은 기기에 저장됩니다.</li>
+      <li>「클라우드 저장」에 로그인한 경우에만 기기 간 동기화를 위해 계정과 진행 상황을 저장합니다.</li>
+      <li>익명 게임 데이터와 오류 보고는 계정과 <b>연결되지 않습니다</b>. 오류 보고는 「보내기」를 눌렀을 때만 전송됩니다.</li>
+      <li>결제는 Apple 또는 Google이 처리하며, 저희는 카드 번호를 알 수 없습니다.</li>
+      <li>광고 없음, 앱 간 추적 없음, 데이터 판매 없음.</li>
+      <li>게임 안이나 <a href="delete-account.html">계정 삭제 페이지</a>에서 언제든 계정을 삭제할 수 있습니다.</li>
+    </ul>
+
+    <h2>2. 수집하는 정보</h2>
+    <div class="tbl"><table>
+      <tr><th>항목</th><th>수집 시점</th><th>목적</th><th>계정 연결</th></tr>
+      <tr><td>이메일 주소</td><td>이메일 인증 코드, Google 또는 Apple로 클라우드 저장에 로그인할 때</td><td>계정 생성·식별, 로그인 인증 코드 발송</td><td>예</td></tr>
+      <tr><td>계정 식별자(무작위 번호)</td><td>로그인(게스트 계정 포함) 시 자동 생성</td><td>클라우드 저장과 구매 기록을 계정에 연결</td><td>예</td></tr>
+      <tr><td>게임 진행 상황(컬렉션, 별자리, 업적, 기록 등)</td><td>로그인 후 진행 상황이 바뀔 때</td><td>기기 간 동기화</td><td>예</td></tr>
+      <tr><td>순위표 닉네임과 점수</td><td>일일 도전이나 코타보스 순위에 참여할 때</td><td>순위표 표시</td><td>예</td></tr>
+      <tr><td>구매 기록(상품 ID, 거래 ID, 시간)</td><td>앱 내에서 구매할 때</td><td>구매 상품 지급·복원, 환불 처리</td><td>로그인 시 예</td></tr>
+      <tr><td>알림 켜기/끄기 설정과 마지막 알림 시각</td><td>알림을 켤 때</td><td>다음 알림을 기기에서 언제 예약할지 결정</td><td>아니요(기기에만 저장되며 업로드되지 않음)</td></tr>
+      <tr><td>익명 게임 데이터(3항)</td><td>기본으로 켜져 있으며 끌 수 있음</td><td>게임 밸런스 조정</td><td>아니요</td></tr>
+      <tr><td>오류 보고(4항)</td><td>「오류 보고 보내기」를 눌렀을 때만</td><td>오류 수정</td><td>아니요</td></tr>
+    </table></div>
+    <p>Google 또는 Apple로 로그인하면 이메일과 계정 식별자만 받습니다. Apple로 로그인하면서 「나의 이메일 가리기」를 선택하면 Apple의 전달용 주소만 받습니다. 연락처, 위치, 사진, 광고 식별자(IDFA/광고 ID) 등 다른 정보에는 접근하지 않습니다. 음량, 글자 크기, 언어 같은 설정은 기기에만 저장됩니다.</p>
+    <p><b>결제:</b> 앱 내 구매는 Apple App Store 또는 Google Play가 처리하며, 결제 정보(카드 번호, 청구지 주소)는 각사의 개인정보 처리방침에 따라 처리됩니다. 저희는 받지 않습니다.</p>
+    <p><b>푸시 알림:</b> 현재는 「알림」(예: 꿈을 중간에 두고 떠나면 다음 날 한 번 알림)만 있으며, 게임에서 동의하고 기기에서 허용한 경우에만 받습니다. 알림은 모두 기기에서 예약하는 로컬 알림으로, 어떤 데이터도 전송하지 않고 푸시 서비스나 기기 토큰도 사용하지 않습니다. 게임 설정이나 기기 설정에서 언제든 끌 수 있습니다. 알림은 광고에 사용하지 않습니다. 앞으로 서버에서 보내는 푸시 알림(iOS는 Apple 푸시 알림 서비스, Android는 Google의 Firebase 클라우드 메시징)으로 바꾸는 경우 먼저 이 방침을 업데이트합니다.</p>
+
+    <h2>3. 익명 게임 데이터</h2>
+    <p>공식 사이트와 앱에서는 기본적으로 각 전투와 각 판의 결과(버전, 플랫폼, 언어, 캐릭터, 축복, 난이도, 만난 적, 턴 수, 잃은 체력, 사용한 카드, 최종 덱, 승패, 플레이 시간)를 전송합니다. 이 데이터는 기기에 저장된 무작위 번호로만 구분하며, 계정·이메일 등 개인을 식별할 수 있는 정보와 연결하지 않고 게임 밸런스 조정에만 사용합니다. 「설정 → 익명 게임 데이터」에서 끄거나, 「내 익명 데이터 지우기」로 이 기기가 보낸 기록을 삭제할 수 있습니다.</p>
+
+    <h2>4. 오류 보고</h2>
+    <p>오류가 생기면 기기에 오류 내용을 기록합니다(최대 20종). 기록하기 전에 이메일, 로그인 정보, 계정 번호, 인증 코드, URL 매개변수를 지웁니다. 「설정 → 정보」에서 「오류 보고 보내기」를 누르고 확인했을 때만 버전, 플랫폼, 언어, OS·브라우저 버전, 오류 내용과 횟수를 보냅니다. 보고에는 계정, 이메일, 기기 ID가 <b>포함되지 않으며</b> 이용자와 연결되지 않습니다. 보내기 전에 전체 내용을 확인할 수 있습니다. 남용을 막기 위해 서버는 IP 주소의 단방향 해시로 횟수를 세고 2시간 안에 삭제하며, IP 주소 자체는 저장하지 않습니다. 오류 보고는 해당 오류가 90일 동안 다시 발생하지 않으면 삭제합니다.</p>
+
+    <h2>5. 저장 위치와 열람 범위</h2>
+    <p>계정, 클라우드 저장, 순위표, 익명 데이터, 오류 보고는 Supabase(데이터베이스·인증 서비스)에 저장되며 모든 통신은 암호화(HTTPS)됩니다. 각 계정은 자신의 저장 데이터만 읽고 쓸 수 있습니다. 웹 버전은 GitHub Pages에서 제공합니다. 데이터는 서비스 제공에 필요한 곳에만 제공합니다: Supabase, 이용자가 선택한 로그인 서비스(Google, Apple), 결제를 담당하는 Apple/Google, 그리고 봇 방지가 켜져 있을 때 인증 코드 발송 전에 브라우저를 확인하는 Cloudflare Turnstile. 법률상 요구가 없는 한 다른 제3자에게 제공하지 않으며, 판매하거나 광고에 사용하지 않습니다. 이 업체들은 이용자의 국가 밖에서 데이터를 처리할 수 있습니다(국외 이전).</p>
+
+    <h2>6. 보관 기간과 삭제</h2>
+    <ul>
+      <li>계정 데이터는 계정을 삭제할 때까지 보관합니다.</li>
+      <li><b>게임 안에서:</b> 설정 → 클라우드 저장 → 계정 삭제(한 번 더 눌러 확인). 이메일, 계정 식별자, 클라우드 저장, 순위표 기록이 즉시 영구 삭제됩니다.</li>
+      <li><b>게임을 열지 않고:</b> <a href="delete-account.html">계정 삭제 페이지</a>에서 이메일을 입력하고 받은 코드로 확인하면 바로 삭제됩니다. 이메일로 요청할 수도 있습니다.</li>
+      <li>클라우드 저장만 지우고 계정은 유지: 설정 → 클라우드 저장 → 클라우드 저장 삭제.</li>
+      <li>구매 기록: 계정을 삭제하면 계정과의 연결을 삭제합니다. 거래 자체는 Apple/Google이 보관합니다. 세무·회계 등 법률상 보관이 필요한 경우 거래 ID와 시간을 법정 기간 동안만, 계정과 연결하지 않고 보관합니다. 계정을 삭제해도 구독 해지나 환불은 되지 않으니 App Store/Google Play에서 처리해 주세요.</li>
+      <li>익명 게임 데이터는 180일 후 삭제되며, 설정에서 언제든 지울 수 있습니다. 오류 보고는 90일 동안 다시 발생하지 않으면 삭제합니다.</li>
+      <li>기기에 저장된 진행 상황: 앱을 삭제하면(또는 브라우저의 사이트 데이터를 지우면) 삭제됩니다.</li>
+    </ul>
+
+    <h2>7. 아동</h2>
+    <p>이 게임은 만 13세 미만(현지 법률에 따라 만 14세 또는 16세 미만) 아동을 대상으로 하지 않습니다. 아동의 개인정보를 알면서 수집하지 않습니다. 아동이 동의 없이 정보를 제공했다고 생각되면 연락해 주세요. 삭제하겠습니다.</p>
+
+    <h2>8. 이용자의 권리</h2>
+    <p>언제든 자신의 정보를 열람하고, 사본을 받고, 정정·삭제하고, 동의를 철회(익명 데이터나 알림 끄기 등)하거나 클라우드 저장 사용을 중단할 수 있습니다. 거주 지역의 법률(개인정보 보호법, GDPR 등)에 따라 감독기관에 대한 신고 등 다른 권리가 있을 수 있습니다. 권리 행사는 이메일로 요청해 주세요. 30일 안에 답변합니다. 정보는 요청한 서비스(클라우드 저장, 구매, 알림) 제공, 이용자의 동의(오류 보고, 알림), 게임 개선이라는 정당한 이익(익명 데이터, 끌 수 있음)에 근거하여 처리합니다.</p>
+
+    <h2>9. 변경</h2>
+    <p>방침이 바뀌면 이 페이지의 시행일을 갱신하고, 중요한 변경은 게임 내 업데이트 안내로 알립니다. 모든 언어판의 내용은 같으며, 차이가 있으면 번체 중국어판이 우선합니다.</p>
+
+    <h2>10. 문의</h2>
+    <p>개발자: MENON 개발자(개인 개발)<br>연락처: <a id="contact-ko" href="mailto:keelubusiness@gmail.com">keelubusiness@gmail.com</a></p>
   </section>
 </main>
 </body>
