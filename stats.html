@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WOVW4c+FQGfeC4IxMEgP8hZEuWw3Z6fS9Z1eIPDO0n4='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9ZCSdmJ9KJQfhcptL3InM9vYRECH7nLYv2PvreBxczM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -43,6 +43,16 @@
   .msg { padding: 30px; text-align: center; color: var(--dim); }
   .err { color: var(--bad); }
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  /* 測試人數（2026-11-30，docs/visits-2026-11-30.md） */
+  #visits { margin: 0 0 18px; }
+  #visits section { padding-bottom: 14px; }
+  .vbars { display: flex; align-items: flex-end; gap: 3px; height: 110px; padding-top: 18px; }
+  .vbars div { flex: 1; min-width: 0; background: var(--gold); border-radius: 3px 3px 0 0; min-height: 1px; position: relative; }
+  .vbars div b { position: absolute; left: 0; right: 0; bottom: 0; background: var(--good); border-radius: 3px 3px 0 0; }
+  .vbars div span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: .66rem; color: var(--dim); white-space: nowrap; }
+  .vaxis { display: flex; justify-content: space-between; font-size: .7rem; color: var(--dim); margin-top: 4px; }
+  .vplat { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: .86rem; }
+  .vplat b { color: var(--gold); font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -57,6 +67,7 @@
     <span id="who" class="sub"></span>
     <div id="captcha"></div>
   </div>
+  <div id="visits"></div>
   <div class="bar-controls">
     <select id="days"><option value="7">最近 7 天</option><option value="30" selected>最近 30 天</option><option value="90">最近 90 天</option><option value="3650">全部</option></select>
     <select id="ver"><option value="">所有版本</option></select>
@@ -178,8 +189,48 @@ function sortable(root) {
     tb.querySelectorAll("th").forEach((x) => delete x.dataset.asc); th.dataset.asc = asc ? "1" : "0";
   })));
 }
+// ---- 測試人數：打開過遊戲的不重複裝置（menon_visit_stats，supabase/migrations/2026-11-30_visits.sql）----
+// 跟下面的戰鬥統計分開讀：其中一支 SQL 還沒執行時，另一邊照樣顯示
+const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+async function loadVisits() {
+  const box = $("#visits");
+  box.innerHTML = `<section><h2>測試人數</h2><div class="sub">讀取中…</div></section>`;
+  const r = await call("/rest/v1/rpc/menon_visit_stats", { p_days: 30, p_today: localDay() }, token);
+  if (r.ok && r.json) return renderVisits(r.json);
+  const why = r.status === 0 ? "連不上伺服器。" : r.status === 403 ? "這個帳號沒有權限。" : r.status === 401 ? "登入過期了，請重新登入。"
+    : `讀取失敗（${r.status}）。可能還沒在 Supabase 執行 supabase/migrations/2026-11-30_visits.sql。`;
+  box.innerHTML = `<section><h2>測試人數</h2><div class="sub err">${esc(why)}</div></section>`;
+}
+function renderVisits(v) {
+  const n = (x) => (Number.isFinite(+x) ? +x : 0);
+  // 近 30 天每天一根；沒有人打開的日子補 0
+  const by = Object.create(null);
+  for (const x of Array.isArray(v.daily) ? v.daily : []) by[String(x.day)] = x;
+  const end = new Date(String(v.today || localDay()) + "T12:00:00"), days = [];
+  for (let i = 29; i >= 0; i--) { const d = new Date(end); d.setDate(d.getDate() - i); const k = localDay(d); days.push({ k, n: n(by[k] && by[k].devices), f: n(by[k] && by[k].fresh) }); }
+  const mx = Math.max(1, ...days.map((d) => d.n));
+  const bars = days.map((d) => `<div style="height:${(100 * d.n) / mx}%" title="${esc(d.k)}：${d.n} 人（新玩家 ${d.f}）">${d.f ? `<b style="height:${(100 * d.f) / Math.max(1, d.n)}%"></b>` : ""}${d.n ? `<span>${d.n}</span>` : ""}</div>`).join("");
+  const plat = v.platforms && typeof v.platforms === "object" ? v.platforms : {};
+  const PN = { web: "網頁", ios: "iOS", android: "Android" };
+  const platHtml = Object.keys(plat).sort((a, b) => n(plat[b]) - n(plat[a])).map((k) => `<span>${esc(own(PN, k) ? PN[k] : k)} <b>${n(plat[k])}</b></span>`).join("") || `<span class="sub">還沒有資料</span>`;
+  $("#visits").innerHTML = `<section><h2>測試人數</h2>
+    <div class="tiles">
+      <div class="tile"><b>${n(v.total)}</b><span>總人數（打開過的裝置）</span></div>
+      <div class="tile"><b>${n(v.day)}</b><span>今天</span></div>
+      <div class="tile"><b>${n(v.d7)}</b><span>近 7 天</span></div>
+      <div class="tile"><b>${n(v.range_new)}</b><span>新玩家（近 30 天第一次打開）</span></div>
+      <div class="tile"><b>${n(v.no_run)}</b><span>打開過、沒打完一局（近 30 天）</span></div>
+    </div>
+    <div class="legend"><span style="--c: var(--gold)">每天打開的人數</span><span style="--c: var(--good)">其中新玩家</span></div>
+    <div class="vbars">${bars}</div>
+    <div class="vaxis"><span>${esc(days[0].k.slice(5))}</span><span>${esc(days[days.length - 1].k.slice(5))}</span></div>
+    <div class="vplat"><span class="sub">平台（近 30 天）</span>${platHtml}</div>
+    <div class="sub" style="margin-top:8px">一台裝置算一人（同一人用手機和電腦會算兩人；清除瀏覽器資料、關掉匿名數據的人不會算到）。日期是玩家的當地日期。</div>
+  </section>`;
+}
 async function load() {
   const out = $("#out");
+  if (token) loadVisits();
   if (!token) { out.innerHTML = `<div class="msg err">請先用開發者 Email 登入。</div>`; return; }
   out.innerHTML = `<div class="msg">讀取中…</div>`;
   const r = await call("/rest/v1/rpc/menon_stats", { p_days: +$("#days").value, p_ver: $("#ver").value || null }, token);
