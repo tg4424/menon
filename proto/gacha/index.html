@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>夢井抽卡：三個原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=LXGW+WenKai+TC:wght@400;700&display=swap" />
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #0f0b09;
+    --text: #f0e3c9;
+    --dim: #b8a88a;
+    --gold: #e0b866;
+    --line: #e0b86633;
+    --serif: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "Noto Serif TC", serif;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 20px 16px 40px;
+    background: radial-gradient(120% 60% at 50% 0, #2a1c14, var(--ink) 60%);
+    color: var(--text);
+    font-family: var(--serif);
+    min-height: 100vh;
+  }
+  header {
+    max-width: 1280px;
+    margin: 0 auto 16px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    font-size: clamp(22px, 4vw, 30px);
+  }
+  header p {
+    margin: 0.3em 0;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+  .ctrl {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    max-width: 1280px;
+    margin: 0 auto 18px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #140e0bee;
+  }
+  .seg {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .seg button {
+    font: inherit;
+    color: var(--text);
+    background: none;
+    border: 0;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .seg button + button {
+    border-left: 1px solid var(--line);
+  }
+  .seg button[aria-pressed="true"] {
+    background: #e0b86626;
+    color: var(--gold);
+  }
+  .ctrl .lab {
+    color: var(--dim);
+    font-size: 14px;
+  }
+  .reload {
+    font: inherit;
+    color: #2a120a;
+    font-weight: 700;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: linear-gradient(#d0703f, #a24c25);
+    cursor: pointer;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #1b1411;
+  }
+  .col h2 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.1em;
+  }
+  .col h2 small {
+    color: var(--dim);
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: 0;
+    margin-left: 0.4em;
+  }
+  .concept {
+    margin: 0;
+    color: var(--gold);
+    line-height: 1.6;
+  }
+  .phone {
+    position: relative;
+    width: 100%;
+    max-width: 393px;
+    margin: 0 auto;
+    aspect-ratio: 393 / 760;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 2px solid #3a2a1e;
+    background: #000;
+  }
+  .phone iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 10px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  dt {
+    color: var(--dim);
+    white-space: nowrap;
+  }
+  dd {
+    margin: 0;
+  }
+  .open {
+    align-self: flex-start;
+    color: var(--gold);
+  }
+  footer {
+    max-width: 1280px;
+    margin: 20px auto 0;
+    color: var(--dim);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>夢井抽卡：三個原型</h1>
+  <p>三個方向互動方式都不一樣，結果、機率、跳過、減少動態都一樣。每個框都可以直接玩（電腦用滑鼠拖、手機用手指）。上面切換稀有度與單抽／十連，三個一起重來。</p>
+  <p>單個原型也能全螢幕開，左下角有同樣的切換。遊戲裡的演出還沒動。</p>
+</header>
+<div class="ctrl" role="group" aria-label="切換">
+  <span class="lab">次數</span>
+  <div class="seg" data-k="n"><button data-v="1">單抽</button><button data-v="10">十連</button></div>
+  <span class="lab">最高星數</span>
+  <div class="seg" data-k="best"><button data-v="3">3★</button><button data-v="4">4★</button><button data-v="5">5★</button></div>
+  <span class="lab">內容</span>
+  <div class="seg" data-k="frag"><button data-v="0">卡牌</button><button data-v="1">含角色碎片</button></div>
+  <span class="lab">動態</span>
+  <div class="seg" data-k="motion"><button data-v="">一般</button><button data-v="low">減少動態</button></div>
+  <button class="reload" id="again">三個一起重來</button>
+</div>
+<div class="grid">
+  <section class="col">
+    <h2>A　夢的信 <small>撕封＋蠟封</small></h2>
+    <p class="concept">井底浮上來的是一封蠟封的信，你親手把它撕開。</p>
+    <div class="phone"><iframe data-p="letter" title="原型 A 夢的信"></iframe></div>
+    <dl>
+      <dt>互動</dt><dd>單抽：沿信封上緣往右撕（點一下自動撕）。十連：往下拉麻繩結，信散開；發光的蠟封按住壓碎。</dd>
+      <dt>稀有度</dt><dd>紅蠟＝3★以下，金箔蠟＝4★以上；撕開的縫透出光的顏色。5★ 撕到一半變紫、信在手裡抖。</dd>
+      <dt>優點</dt><dd>手感最「實體」（紙聲、阻力）；和故事頁的紙張感一致；5★「變調」很有驚喜。</dd>
+      <dt>缺點</dt><dd>十連要兩種手勢（拉繩、按蠟封）要教；紙張材質要做得夠好看，CSS 做的紙比較平。</dd>
+    </dl>
+    <a class="open" data-open="letter" href="letter/index.html">全螢幕開啟 →</a>
+  </section>
+  <section class="col">
+    <h2>B　命運之手 <small>拖曳翻牌</small></h2>
+    <p class="concept">牌放在絨布牌桌上，牌的角度跟著手指走，掀過一半就翻開。</p>
+    <div class="phone"><iframe data-p="tarot" title="原型 B 命運之手"></iframe></div>
+    <dl>
+      <dt>互動</dt><dd>單抽：按住牌往旁邊拖（點一下也會翻）。十連：手指一路劃過，普通牌像骨牌一樣翻開；4★／5★ 浮起來，要自己掀。</dd>
+      <dt>稀有度</dt><dd>4★ 以上牌底下一直有一點光在呼吸；掀起時漏出的光越亮星數越高。5★ 第一次掀到一半會被彈回來（心跳、變暗），第二次才翻得過去。</dd>
+      <dt>優點</dt><dd>最直覺、最快學會；直接用現有牌背與卡面，最省美術；十連「劃一下」最爽、最省時間。</dd>
+      <dt>缺點</dt><dd>翻牌是常見做法，辨識度比較普通；和遊戲裡戰鬥翻牌的手感可能重疊。</dd>
+    </dl>
+    <a class="open" data-open="tarot" href="tarot/index.html">全螢幕開啟 →</a>
+  </section>
+  <section class="col">
+    <h2>C　星軌 <small>連星成牌</small></h2>
+    <p class="concept">夜空裡的星，你一顆顆把它們連起來；連幾顆星，就是幾★。</p>
+    <div class="phone"><iframe data-p="stars" title="原型 C 星軌"></iframe></div>
+    <dl>
+      <dt>互動</dt><dd>單抽：從亮的星拖到下一顆（也可以一顆顆點）。十連：一筆劃過十顆星；4★／5★ 的星會勾住線，要按住到光圈填滿。</dd>
+      <dt>稀有度</dt><dd>星的數量＝星數：連完 3 顆，第 4 顆自己亮起來（琥珀），再亮第 5 顆（紫、天暗下來）。</dd>
+      <dt>優點</dt><dd>最有辨識度、和「★」的意思直接對上；整個畫面只用一張 canvas，效能最好；音階一步步往上，有儀式感。</dd>
+      <dt>缺點</dt><dd>抽象：和井、罌粟的關係要靠美術補（例如星座畫成罌粟）；十連按住等光圈，急的人會覺得慢。</dd>
+    </dl>
+    <a class="open" data-open="stars" href="stars/index.html">全螢幕開啟 →</a>
+  </section>
+</div>
+<footer>
+  三個都：可跳過（右上）、尊重系統「減少動態」（也可用上面切換）、只動 transform／opacity 與 canvas、沒有任何套件。
+  牌名與數值取自 src/data/cards.json；碎片進度（x / 10）是示意，等角色卡池定案。報告：docs/gacha-proto-2026-12-04.md。
+</footer>
+<script>
+  "use strict";
+  const st = { n: "1", best: "4", frag: "0", motion: "" };
+  let seed = 7;
+  const q = (p, embed) => {
+    const u = new URLSearchParams();
+    u.set("n", st.n); u.set("best", st.best); u.set("frag", st.frag);
+    if (st.motion) u.set("motion", st.motion);
+    if (embed) { u.set("embed", "1"); u.set("seed", String(seed)); }
+    return p + "/index.html?" + u;
+  };
+  function sync() {
+    document.querySelectorAll(".seg").forEach((s) => s.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(st[s.dataset.k] === b.dataset.v))));
+    document.querySelectorAll("iframe[data-p]").forEach((f) => (f.src = q(f.dataset.p, true)));
+    document.querySelectorAll("a[data-open]").forEach((a) => (a.href = q(a.dataset.open, false)));
+  }
+  document.querySelectorAll(".seg").forEach((s) => s.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    st[s.dataset.k] = b.dataset.v; sync();
+  }));
+  document.getElementById("again").addEventListener("click", () => { seed++; sync(); });
+  sync();
+</script>
+</body>
+</html>

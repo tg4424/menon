@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>抽卡原型 A：夢的信（撕封＋蠟封）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=LXGW+WenKai+TC:wght@400;700&display=swap" />
+<link rel="stylesheet" href="../shared/proto.css" />
+<style>
+  /* 原型 A：井底浮上來的不是光，是一封信。紙、蠟、麻繩——和故事頁的紙張感同一套材質。 */
+  body {
+    background:
+      radial-gradient(60% 40% at 50% 55%, #3b2617 0%, #0000 70%),
+      repeating-linear-gradient(93deg, #0000 0 6px, #00000014 6px 8px, #0000 8px 17px, #ffffff06 17px 18px, #0000 18px 29px),
+      linear-gradient(#2c1a0f, #1a0f09);
+  }
+  .dim {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: #05030a;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    touch-action: none;
+  }
+  /* ---------- 信封 ---------- */
+  .env {
+    position: absolute;
+    --gc: #d4af37;
+    container-type: inline-size;
+  }
+  .env .paper,
+  .env .strip {
+    background:
+      radial-gradient(120% 90% at 30% 20%, #f3e8cf, #dcc79d 70%, #c4a974),
+      #e6d6b2;
+    box-shadow: inset 0 0 0 1px #8a6a3044, inset 0 0 1.4em #8a6a3033;
+  }
+  .env .paper {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    box-shadow: 0 0.8em 1.8em #000a, inset 0 0 0 1px #8a6a3055, inset 0 0 2em #7a5a2a44;
+  }
+  .env .paper::before {
+    /* 內框：一圈希臘回紋色的細線 */
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border: 1px solid #8a2a2055;
+    outline: 1px solid #8a6a3033;
+    outline-offset: 3px;
+  }
+  .env .paper::after {
+    /* 信封的 V 形口袋 */
+    content: "";
+    position: absolute;
+    inset: 18% 0 0;
+    background: linear-gradient(to top right, #0000 49.6%, #8a6a3044 50%, #0000 50.6%), linear-gradient(to top left, #0000 49.6%, #8a6a3044 50%, #0000 50.6%);
+    background-size: 50% 60%;
+    background-repeat: no-repeat;
+    background-position: 0 0, 100% 0;
+  }
+  .env .strip {
+    /* 封口條：沿虛線撕開 */
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 16%;
+    border-radius: 3px 3px 0 0;
+    border-bottom: 2px dashed #8a6a3088;
+  }
+  .env .strip.torn {
+    border-bottom: 0;
+    transform-origin: 0 100%;
+  }
+  .env .strip .arrow {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: clamp(11px, 2.2vmin, 15px);
+    letter-spacing: 0.3em;
+    color: #6b4a22;
+  }
+  .env .leak {
+    /* 撕開的縫透出來的光：顏色＝稀有度 */
+    position: absolute;
+    left: 0;
+    top: 15%;
+    height: 3%;
+    width: 0;
+    border-radius: 9px;
+    opacity: 0;
+    background: linear-gradient(90deg, var(--gc), #fff6dc);
+    box-shadow: 0 0 1.4em 0.4em var(--gc), 0 0 3em 1em var(--gc);
+    pointer-events: none;
+  }
+  .env .seal {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 30%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    line-height: 1;
+    font-size: 15cqw;
+    color: #ffd7c0cc;
+    text-shadow: 0 1px 0 #0006;
+    background: radial-gradient(circle at 38% 32%, #e8505c, #a3202c 55%, #5e0c14);
+    box-shadow: 0 0.25em 0.5em #0008, inset 0 -0.2em 0.4em #0005, inset 0 0 0 0.35em #0000, inset 0 0 0 0.45em #ffffff1a;
+  }
+  .env.s4 .seal::after {
+    /* 4★ 以上：蠟裡混了金箔，光在上面慢慢轉 */
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: conic-gradient(#0000 0 70%, #ffe08acc 80%, #0000 90%), radial-gradient(circle at 30% 70%, #ffe08a 0 2%, #0000 3%), radial-gradient(circle at 65% 30%, #ffe08a 0 1.5%, #0000 2.5%), radial-gradient(circle at 70% 75%, #ffe08a 0 2%, #0000 3%);
+    mix-blend-mode: screen;
+    /* 只轉 transform（合成層），不每格重畫漸層 */
+    animation: sealspin 2.6s linear infinite;
+  }
+  @keyframes sealspin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .env .halo {
+    /* 十連裡等著被壓碎的蠟封：外圈的光只動 opacity */
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 60%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--gc), #0000);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .env.purple .seal {
+    background: radial-gradient(circle at 38% 32%, #b48cf0, #5a2a8a 55%, #1e0a30);
+    color: #f0e0ffcc;
+  }
+  .env .cardslot {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: 4%;
+  }
+  .env .twine {
+    /* 十連：綁住整疊信的麻繩，往下拉就鬆開 */
+    position: absolute;
+    left: 50%;
+    top: -4%;
+    bottom: -4%;
+    width: 7px;
+    margin-left: -3.5px;
+    background: repeating-linear-gradient(160deg, #a98450 0 3px, #7a5a30 3px 6px);
+    box-shadow: 0 0 3px #0008;
+    pointer-events: none;
+  }
+  .pull {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    margin-left: -23px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #3a2410;
+    font-size: 22px;
+    background: radial-gradient(circle at 40% 35%, #e9d3a3, #a98450 70%, #6d4a20);
+    box-shadow: 0 4px 10px #0009;
+    cursor: grab;
+    touch-action: none;
+  }
+  .stack .env {
+    pointer-events: none;
+  }
+  body.low .env.s4 .seal::after {
+    animation: none;
+  }
+</style>
+</head>
+<body>
+<div class="dim" id="dim"></div>
+<div id="stage"></div>
+<script src="../shared/proto.js"></script>
+<script>
+"use strict";
+// ============ 原型 A：夢的信 ============
+// 單抽：一封用蠟封住的信。蠟封預告保底：紅蠟＝3★以下、混金箔的蠟＝4★以上。
+//       手指沿著信封上緣的虛線往右拖，紙一路被撕開，縫裡透出稀有度的光；
+//       5★ 會在撕到一半時「變調」：光從琥珀轉成紫、蠟變黑紫、信在手裡抖、畫面暗下來。
+//       撕完，牌自己從信封裡升起來。
+// 十連：十封信用麻繩綁成一疊。往下拉繩結把它鬆開，信散成兩三排，普通的信自己拆開；
+//       4★／5★ 的信留著發光的蠟封，要玩家按住蠟封把它壓碎（5★ 壓到一半會變紫）。
+const list = P.roll();
+const stage = document.getElementById("stage");
+const dim = document.getElementById("dim");
+const hint = P.hint(P.n === 1 ? "沿著虛線，往右撕開" : "往下拉繩結，把信鬆開");
+P.devbar();
+P.skip(() => finish(true));
+let finished = false;
+
+const JAG = (n, seed) => { let s = seed; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); return Array.from({ length: n }, () => r()); };
+const jag = JAG(12, 11);
+// 撕口的鋸齒：x 是撕到的位置（%），回傳左半（被撕起來的）和右半的 clip-path
+function tearClip(x) {
+  const pts = jag.map((j, i) => [x + (j - 0.5) * 4, (i / (jag.length - 1)) * 100]);
+  const edge = pts.map(([a, b]) => `${a}% ${b}%`);
+  return {
+    left: `polygon(0 0, ${edge.join(",")}, 0 100%)`,
+    right: `polygon(${edge.join(",")}, 100% 100%, 100% 0)`,
+  };
+}
+
+function makeEnv(it, w) {
+  const e = P.el("div", "env s" + Math.min(it.star, 4) + (it.star >= 4 ? " s4" : ""), null, stage);
+  e.style.setProperty("--gc", it.star >= 4 ? P.STAR[4] : P.STAR[3]);
+  e.style.width = w + "px";
+  e.style.height = w * 1.36 + "px";
+  const slot = P.el("div", "cardslot", null, e);
+  slot.appendChild(P.face(it));
+  slot.style.visibility = "hidden";
+  const paper = P.el("div", "paper", null, e);
+  const leak = P.el("div", "leak", null, e);
+  const stripR = P.el("div", "strip", null, e);
+  P.el("div", "arrow", P.n === 1 ? "· · · 撕 開 → · · ·" : "", stripR);
+  const stripL = P.el("div", "strip torn", null, e);
+  stripL.style.clipPath = "polygon(0 0,0 0,0 100%,0 100%)";
+  const seal = P.el("div", "seal", "✿", e);
+  return { e, it, slot, paper, leak, stripL, stripR, seal, p: 0, done: false };
+}
+function setTear(v, p) {
+  v.p = p;
+  const x = p * 100, cl = tearClip(x);
+  v.stripL.style.clipPath = cl.left;
+  v.stripR.style.clipPath = cl.right;
+  v.stripL.style.transform = `translateY(${-p * 26}%) rotate(${-p * 7}deg)`;
+  v.leak.style.width = x + "%";
+  v.leak.style.opacity = Math.min(1, p * 1.6) * (v.it.star >= 4 ? 1 : v.it.star >= 3 ? 0.55 : 0.3);
+}
+
+// ---------- 單抽 ----------
+let one = null;
+function layoutOne() {
+  const w = Math.min(innerWidth * 0.66, 300, (innerHeight * 0.56) / 1.36);
+  one.e.style.width = w + "px"; one.e.style.height = w * 1.36 + "px";
+  one.e.style.left = innerWidth / 2 - w / 2 + "px"; one.e.style.top = innerHeight * 0.5 - (w * 1.36) / 2 + "px";
+  one.w = w;
+}
+async function single() {
+  const it = list[0];
+  one = makeEnv(it, 300);
+  layoutOne(); addEventListener("resize", () => one && !one.done && layoutOne());
+  await P.anim(one.e, [{ opacity: 0, transform: "translateY(60%) rotate(-6deg) scale(.8)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.9,.3,1.05)" });
+  let on = false, sx = 0, p0 = 0, lastTick = 0;
+  stage.addEventListener("pointerdown", (e) => {
+    if (one.done) return;
+    on = true; sx = e.clientX; p0 = one.p; stage.setPointerCapture(e.pointerId);
+    // 點一下＝自動撕（無障礙）
+    one.tapT = performance.now();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!on || one.done) return;
+    const p = Math.max(one.p, Math.min(1, p0 + (e.clientX - sx) / (one.w * 0.95)));
+    if (p - lastTick > 0.06) { lastTick = p; P.sfx.paper(); P.buzz(5); }
+    setTear(one, p);
+    if (it.star >= 5 && p > 0.5 && !one.purple) turnPurple(one);
+    if (p >= 0.97) openOne();
+  });
+  const up = (e) => {
+    if (!on) return; on = false;
+    if (one.done) return;
+    if (one.p < 0.03 && performance.now() - one.tapT < 400) autoTear();
+    else if (one.p > 0.6) openOne();
+  };
+  stage.addEventListener("pointerup", up);
+  stage.addEventListener("pointercancel", up);
+}
+async function autoTear() {
+  const from = one.p;
+  for (let k = 1; k <= 20; k++) {
+    const p = from + ((1 - from) * k) / 20;
+    setTear(one, p);
+    if (k % 3 === 0) P.sfx.paper();
+    if (list[0].star >= 5 && p > 0.5 && !one.purple) { await turnPurple(one); }
+    await P.wait(28);
+  }
+  openOne();
+}
+// 5★ 的變調：撕到一半，光從琥珀轉紫、蠟變黑紫、信在手裡抖
+function turnPurple(v) {
+  v.purple = true;
+  v.e.classList.add("purple");
+  v.e.style.setProperty("--gc", P.STAR[5]);
+  P.sfx.thump(); P.buzz([40, 80, 40]);
+  setTimeout(() => P.sfx.thump(), 300);
+  P.anim(dim, [{ opacity: 0 }, { opacity: 0.7 }], { duration: 600 });
+  if (!P.reduced) v.e.animate([{ translate: "0 0" }, { translate: "-3px 1px" }, { translate: "3px -1px" }, { translate: "0 0" }], { duration: 110, iterations: 6 });
+  const r = v.e.getBoundingClientRect();
+  P.fx.ring(r.left + r.width / 2, r.top + r.height * 0.52, { color: P.STAR[5], r0: r.width * 0.15, r1: r.width * 1.2, width: 4, life: 40 });
+  return P.wait(500);
+}
+async function openOne() {
+  if (one.done) return;
+  one.done = true;
+  const v = one, it = v.it, r = v.e.getBoundingClientRect();
+  hint.hide();
+  setTear(v, 1);
+  // 封口條飛走
+  P.anim(v.stripL, [{ transform: v.stripL.style.transform, opacity: 1 }, { transform: "translate(40%,-260%) rotate(-24deg)", opacity: 0 }], { duration: 600, easing: "ease-in" });
+  P.anim(v.stripR, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+  P.sfx.noise(0.25, 2200, 0.08, "highpass");
+  // 牌從信封口升起來，信往下掉
+  v.slot.style.visibility = "visible";
+  v.slot.style.zIndex = 0;
+  v.paper.style.zIndex = 1; v.seal.style.zIndex = 2; v.leak.style.zIndex = 3;
+  await P.anim(v.slot, [{ transform: "translateY(10%)" }, { transform: "translateY(-55%)" }], { duration: it.star >= 4 ? 900 : 550, easing: "cubic-bezier(.3,.7,.2,1)" });
+  // 牌移到最前面，放大到畫面中央
+  const sr = v.slot.getBoundingClientRect();
+  const card = P.el("div", "", null, document.body);
+  card.style.cssText = `position:fixed;z-index:20;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px`;
+  card.appendChild(v.slot.firstChild);
+  v.slot.remove();
+  P.anim(v.e, [{ transform: "none", opacity: 1 }, { transform: "translateY(40%) scale(.9)", opacity: 0 }], { duration: 500, easing: "ease-in" });
+  const tw = Math.min(innerWidth * 0.62, 300, innerHeight * 0.5 * 5 / 7), k = tw / sr.width;
+  const dx = innerWidth / 2 - (sr.left + sr.width / 2), dy = innerHeight * 0.5 - (sr.top + sr.height / 2);
+  P.sfx.reveal(it.star);
+  P.buzz(it.star >= 5 ? [30, 40, 70] : 25);
+  await P.anim(card, [{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) scale(${k * 1.06})`, offset: 0.75 }, { transform: `translate(${dx}px,${dy}px) scale(${k})` }], { duration: 600 });
+  const cx = innerWidth / 2, cy = innerHeight / 2, col = P.color(it);
+  if (it.star >= 3) P.fx.burst(cx, cy, { color: [col, "#fff6dc"], count: it.star >= 5 ? 90 : it.star >= 4 ? 50 : 18, speed: it.star >= 4 ? 7 : 4, size: 2.4, jitter: tw * 0.3, life: 60 });
+  if (it.star >= 4) {
+    P.fx.ring(cx, cy, { color: col, r0: tw * 0.3, r1: Math.max(innerWidth, innerHeight) * 0.7, width: 9, life: 46 });
+    P.el("div", "pc-sweep", null, card.firstChild);
+    P.label(it, 1);
+  }
+  done();
+}
+
+// ---------- 十連 ----------
+let envs = [];
+function gridPos() {
+  const W = innerWidth, H = innerHeight, land = W > H * 1.05, rows = land ? [5, 5] : [3, 4, 3], maxC = Math.max(...rows), gap = Math.max(10, Math.min(W, H) * 0.025);
+  let w = Math.min((W - 32 - gap * (maxC - 1)) / maxC, (H * 0.68 - gap * (rows.length - 1)) / rows.length / 1.36, 150);
+  const h = w * 1.36, tot = rows.length * h + (rows.length - 1) * gap, out = [];
+  let y = H / 2 - tot / 2;
+  rows.forEach((cnt) => { const rw = cnt * w + (cnt - 1) * gap; for (let j = 0; j < cnt; j++) out.push({ x: W / 2 - rw / 2 + j * (w + gap), y, w }); y += h + gap; });
+  return out;
+}
+async function ten() {
+  // 一疊信：十封疊在一起，用麻繩綁著
+  const bw = Math.min(innerWidth * 0.5, 220, innerHeight * 0.4 / 1.36), bx = innerWidth / 2 - bw / 2, by = innerHeight * 0.45 - (bw * 1.36) / 2;
+  envs = list.map((it, i) => {
+    const v = makeEnv(it, bw);
+    v.e.style.left = bx + "px"; v.e.style.top = by + "px";
+    v.e.style.transform = `translate(${(i - 5) * 1.5}px,${-i * 2}px) rotate(${(i % 3 - 1) * 2.5}deg)`;
+    v.e.style.zIndex = i;
+    return v;
+  });
+  const top = envs[envs.length - 1];
+  const twine = P.el("div", "twine", null, top.e);
+  const knot = P.el("div", "pull", "✿", stage);
+  const kx = innerWidth / 2, ky = by + bw * 1.36 + 26;
+  knot.style.left = kx + "px"; knot.style.top = ky - 23 + "px";
+  await P.anim(knot, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "none" }], { duration: 400 });
+  // 往下拉：拉到底（約 110px）繩子就鬆開
+  let on = false, sy = 0, pulled = false;
+  const pullTo = (d) => { knot.style.transform = `translateY(${d}px)`; twine.style.transform = `scaleY(${1 + d / 300})`; };
+  knot.addEventListener("pointerdown", (e) => { on = true; sy = e.clientY; knot.setPointerCapture(e.pointerId); P.sfx.tone(180, 0.2, "triangle", 0.04); });
+  knot.addEventListener("pointermove", (e) => {
+    if (!on || pulled) return;
+    const d = Math.max(0, Math.min(130, e.clientY - sy));
+    pullTo(d);
+    if (d > 110) { pulled = true; untie(knot, twine); }
+  });
+  const up = () => { if (!on) return; on = false; if (!pulled) { if (Math.abs(parseFloat(knot.style.transform.slice(11)) || 0) < 4) { pulled = true; untie(knot, twine); } else P.anim(knot, [{ transform: knot.style.transform }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.3,1.6,.5,1)" }).then(() => pullTo(0)); } };
+  knot.addEventListener("pointerup", up);
+  knot.addEventListener("pointercancel", up);
+}
+async function untie(knot, twine) {
+  P.sfx.noise(0.3, 900, 0.1, "lowpass"); P.buzz(30);
+  P.anim(knot, [{ opacity: 1 }, { opacity: 0, transform: "translateY(160px) rotate(90deg)" }], { duration: 500 }).then(() => knot.remove());
+  P.anim(twine, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+  hint.set("");
+  const g = gridPos();
+  // 信散開到格子上
+  await Promise.all(envs.map((v, i) => {
+    const t = g[i], r = v.e.getBoundingClientRect();
+    const cur = v.e.style.transform;
+    v.e.style.transform = "none";
+    v.e.style.left = t.x + "px"; v.e.style.top = t.y + "px";
+    v.e.style.width = t.w + "px"; v.e.style.height = t.w * 1.36 + "px";
+    const k = r.width / t.w;
+    return P.anim(v.e, [{ transform: `translate(${r.left - t.x}px,${r.top - t.y}px) scale(${k})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 520, delay: i * 45, easing: "cubic-bezier(.2,.9,.3,1.05)" }).then(() => i % 2 || P.sfx.paper());
+  }));
+  envs.forEach((v) => v.e.getAnimations().forEach((a) => a.cancel()));
+  // 普通的信依序自己拆開
+  let step = 0;
+  for (const v of envs) {
+    if (v.it.star >= 4) continue;
+    openMini(v, step++);
+    await P.wait(110);
+  }
+  const special = envs.filter((v) => v.it.star >= 4);
+  if (special.length) {
+    hint.set("按住發光的蠟封，把它壓碎");
+    special.forEach((v) => {
+      v.e.style.pointerEvents = "auto";
+      v.e.style.cursor = "pointer";
+      const halo = P.el("div", "halo", null, v.e);
+      v.e.insertBefore(halo, v.seal);
+      v.halo = halo;
+      halo.animate([{ opacity: 0.2 }, { opacity: 0.9 }, { opacity: 0.2 }], { duration: 1400, iterations: Infinity });
+      pressSeal(v);
+    });
+  } else check();
+}
+function openMini(v, step) {
+  v.done = true;
+  setTear(v, 1);
+  P.sfx.step(step);
+  v.slot.style.visibility = "visible";
+  const r = v.e.getBoundingClientRect();
+  // 信封淡掉、牌留在原位（十連不搶時間）
+  P.anim(v.stripL, [{ opacity: 1 }, { opacity: 0, transform: "translate(30%,-200%) rotate(-20deg)" }], { duration: 400 });
+  for (const x of [v.paper, v.stripR, v.seal, v.leak]) P.anim(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+  P.anim(v.slot, [{ transform: "translateY(12%) scale(.9)" }, { transform: "translateY(10%) scale(1.06)" }], { duration: 300 });
+  if (v.it.star >= 3) P.fx.burst(r.left + r.width / 2, r.top + r.height / 2, { color: [P.color(v.it), "#fff6dc"], count: 10, speed: 3, size: 1.6 });
+  check();
+}
+// 按住蠟封：1 圈（4★ 0.5 秒、5★ 1 秒），5★ 按到一半變紫
+function pressSeal(v) {
+  let t0 = 0, raf = 0;
+  const need = v.it.star >= 5 ? 1000 : 500;
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / need);
+    v.seal.style.transform = `translate(-50%,-50%) scale(${1 - k * 0.12}) rotate(${Math.sin(t / 30) * k * 4}deg)`;
+    if (v.it.star >= 5 && k > 0.5 && !v.purple) turnPurple(v);
+    if (k >= 1) return crack(v);
+    raf = requestAnimationFrame(tick);
+  };
+  v.e.addEventListener("pointerdown", (e) => { if (v.done) return; e.stopPropagation(); v.e.setPointerCapture(e.pointerId); t0 = performance.now(); P.sfx.tone(v.it.star >= 5 ? 196 : 262, need / 1000, "sine", 0.05, v.it.star >= 5 ? 392 : 523); raf = requestAnimationFrame(tick); });
+  const rel = () => { cancelAnimationFrame(raf); if (!v.done) v.seal.style.transform = "translate(-50%,-50%)"; };
+  v.e.addEventListener("pointerup", rel);
+  v.e.addEventListener("pointercancel", rel);
+}
+function crack(v) {
+  v.done = true;
+  if (v.halo) v.halo.remove();
+  const r = v.seal.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  P.fx.burst(x, y, { color: [v.purple ? "#5a2a8a" : "#a3202c", "#ffe08a"], count: 26, speed: 5, size: 3, g: 0.25, star: false, life: 40 });
+  P.sfx.noise(0.2, 600, 0.15, "lowpass");
+  P.anim(v.seal, [{ opacity: 1 }, { opacity: 0, transform: "translate(-50%,-50%) scale(1.5)" }], { duration: 260 });
+  setTear(v, 1);
+  v.slot.style.visibility = "visible";
+  for (const x2 of [v.paper, v.stripR, v.stripL, v.leak]) P.anim(x2, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
+  const er = v.e.getBoundingClientRect(), col = P.color(v.it);
+  P.anim(v.slot, [{ transform: "translateY(12%) scale(.9)" }, { transform: "translateY(4%) scale(1.25)", offset: 0.5 }, { transform: "translateY(10%) scale(1.06)" }], { duration: 700 });
+  P.sfx.reveal(v.it.star);
+  P.buzz(v.it.star >= 5 ? [30, 40, 70] : 30);
+  P.fx.burst(er.left + er.width / 2, er.top + er.height / 2, { color: [col, "#fff6dc"], count: v.it.star >= 5 ? 70 : 40, speed: 6, size: 2.4, life: 55 });
+  P.fx.ring(er.left + er.width / 2, er.top + er.height / 2, { color: col, r0: er.width * 0.4, r1: Math.max(innerWidth, innerHeight) * 0.55, width: 8, life: 44 });
+  P.el("div", "pc-sweep", null, v.slot.firstChild);
+  if (v.purple) P.anim(dim, [{ opacity: 0.7 }, { opacity: 0 }], { duration: 900, delay: 400 });
+  check();
+}
+let checked = false;
+function check() {
+  if (checked || !envs.every((v) => v.done)) return;
+  checked = true;
+  done();
+}
+function done() {
+  setTimeout(() => {
+    hint.set("點一下看結果"); hint.show();
+    addEventListener("pointerdown", () => finish(false), { once: true });
+  }, 700);
+}
+function finish() {
+  if (finished) return;
+  finished = true;
+  P.summary(list);
+}
+P.n === 1 ? single() : ten();
+</script>
+</body>
+</html>

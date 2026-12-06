@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>抽卡原型 B：命運之手（拖曳翻牌）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=LXGW+WenKai+TC:wght@400;700&display=swap" />
+<link rel="stylesheet" href="../shared/proto.css" />
+<style>
+  /* 原型 B：牌桌上的塔羅。玩家用手指把牌「掀」過來，角度跟著手指走。 */
+  body {
+    background:
+      radial-gradient(70% 45% at 50% 58%, #3a1a1c 0%, #2a1416 45%, #0000 75%),
+      radial-gradient(120% 80% at 50% 30%, #241812, #0f0b09 75%);
+  }
+  #sky {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  .felt {
+    /* 牌桌：一塊深紅絨布＋銅邊（style.css 的 --felt／--brass） */
+    position: fixed;
+    left: 50%;
+    top: 54%;
+    width: min(150vw, 1100px);
+    aspect-ratio: 2.2 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #3a1a1e, #2a1416 70%, #1a0c0e 99%, #0000 100%);
+    box-shadow: inset 0 0 0 2px #d0ab6233, inset 0 0 60px #000a;
+    pointer-events: none;
+  }
+  .dim {
+    position: fixed;
+    inset: 0;
+    background: #05030a;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    perspective: 1300px;
+  }
+  .c3 {
+    position: absolute;
+    left: 0;
+    top: 0;
+    touch-action: none;
+    cursor: grab;
+    perspective: 1100px;
+  }
+  .c3 .glow {
+    position: absolute;
+    inset: -22%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--gc), #0000);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .c3 .rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 330%;
+    aspect-ratio: 1;
+    margin: -165% 0 0 -165%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, var(--gc) 0deg 5deg, #0000 5deg 18deg);
+    -webkit-mask: radial-gradient(closest-side, #000 20%, #0000);
+    mask: radial-gradient(closest-side, #000 20%, #0000);
+    opacity: 0;
+    pointer-events: none;
+    animation: spin 24s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .c3 .flip {
+    position: relative;
+    aspect-ratio: 5 / 7;
+    transform-style: preserve-3d;
+  }
+  .c3 .side {
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .c3 .ft {
+    transform: rotateY(180deg);
+  }
+  .c3 .spec {
+    /* 掀牌時沿著牌面滑過去的反光 */
+    position: absolute;
+    inset: 0;
+    border-radius: 6%/4.3%;
+    pointer-events: none;
+    background: linear-gradient(100deg, #0000 30%, #fff3d655 48%, #0000 62%) var(--sp, 120%) 0 / 260% 100% no-repeat;
+  }
+  .c3.done {
+    cursor: default;
+  }
+  .c3.lift .flip {
+    animation: shiver 0.12s linear infinite;
+  }
+  @keyframes shiver {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    25% {
+      translate: 1px -1px;
+    }
+    75% {
+      translate: -1px 1px;
+    }
+  }
+  .c3 .ring {
+    /* 5★ 牌在十連裡要按住才翻：一圈慢慢填滿 */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 70%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: conic-gradient(var(--gc) calc(var(--p, 0) * 1turn), #0000 0);
+    -webkit-mask: radial-gradient(closest-side, #0000 80%, #000 82%);
+    mask: radial-gradient(closest-side, #0000 80%, #000 82%);
+    pointer-events: none;
+    opacity: 0.95;
+  }
+  .deck {
+    position: fixed;
+    left: 50%;
+    z-index: 9;
+    pointer-events: none;
+  }
+  .deck .pc-back {
+    position: absolute;
+    inset: 0;
+  }
+  body.low .c3 .rays,
+  body.low .c3.lift .flip {
+    animation: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="felt"></div>
+<div class="dim" id="dim"></div>
+<div id="stage"></div>
+<script src="../shared/proto.js"></script>
+<script>
+"use strict";
+// ============ 原型 B：命運之手 ============
+// 單抽：按住牌往旁邊拖，牌跟著手指轉；過了一半放手就翻過來。稀有度從牌底下漏出來的光看得到：
+//       4★ 一碰就漏出琥珀色光；5★ 第一次翻到一半會被彈回來（心跳＋畫面變暗），第二次才翻得過去。
+// 十連：牌發成三排（橫向兩排），手指一路劃過去，普通牌像骨牌一樣依序翻開；
+//       4★／5★ 被劃到時只會浮起來發光、不會翻，要玩家自己拖（5★ 一樣要翻兩次）。
+const list = P.roll();
+const stage = document.getElementById("stage");
+const dim = document.getElementById("dim");
+const hint = P.hint(P.n === 1 ? "按住牌，往旁邊拖，把它掀過來" : "手指劃過整排牌，一次翻開");
+P.devbar();
+const skipBtn = P.skip(() => finish(true));
+
+// 靜態星空：畫一次就不動
+(() => {
+  const cv = document.getElementById("sky"), d = Math.min(1.5, devicePixelRatio || 1);
+  const draw = () => {
+    cv.width = innerWidth * d; cv.height = innerHeight * d;
+    cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
+    const c = cv.getContext("2d"); c.scale(d, d);
+    let s = 3; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(240,227,201,${0.1 + r() * 0.5})`; c.beginPath(); c.arc(r() * innerWidth, r() * innerHeight * 0.55, r() * 1.2 + 0.2, 0, 7); c.fill(); }
+  };
+  draw(); addEventListener("resize", draw);
+})();
+
+// 自己的小補間（拖曳中要隨時接手，所以不用 WAAPI 的 fill）
+const ease = { out: (t) => 1 - Math.pow(1 - t, 3), back: (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2), inOut: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) };
+function tween(dur, fn, e = ease.out) {
+  dur *= P.reduced ? 0.2 : 1;
+  return new Promise((res) => {
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / Math.max(1, dur)); fn(e(k)); k < 1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step);
+  });
+}
+
+// ---------- 建一張可以掀的牌 ----------
+function makeCard(it, i) {
+  const root = P.el("div", "c3", null, stage);
+  const col = P.color(it);
+  root.style.setProperty("--gc", col);
+  const glow = P.el("div", "glow", null, root);
+  // 光芒只給 4★ 以上（大面積的旋轉層，十張都建會白白吃合成）
+  const rays = it.star >= 4 ? P.el("div", "rays", null, root) : P.el("div", "", null, root);
+  const flip = P.el("div", "flip", null, root);
+  const bk = P.el("div", "side bk", null, flip);
+  bk.appendChild(P.back());
+  const spec = P.el("div", "spec", null, bk);
+  const ft = P.el("div", "side ft", null, flip);
+  ft.appendChild(P.face(it));
+  const c = { it, i, root, glow, rays, flip, spec, ft, a: 0, tilt: 0, done: false, special: it.star >= 4, resist: it.star >= 5 ? 1 : 0, rect: null };
+  // 靜止時：4★ 以上底下就有一點點光在呼吸（「好像不一樣」，但還看不出是 4 還是 5）
+  if (c.special && !P.reduced) glow.animate([{ opacity: 0.12 }, { opacity: 0.32 }, { opacity: 0.12 }], { duration: 2200, iterations: Infinity });
+  return c;
+}
+function setAngle(c, a, tilt = c.tilt) {
+  c.a = a; c.tilt = tilt;
+  c.flip.style.transform = `rotateX(${tilt}deg) rotateY(${a}deg)`;
+  const k = Math.abs(Math.sin((a * Math.PI) / 180));
+  c.spec.style.setProperty("--sp", 120 - (Math.abs(a) / 180) * 240 + "%");
+  // 掀起來時，底下漏出稀有度的光：3★ 幾乎沒有、4★ 明顯、5★ 很強
+  const leak = c.it.star >= 5 ? 1 : c.it.star >= 4 ? 0.75 : c.it.star >= 3 ? 0.3 : 0.12;
+  c.glow.style.opacity = Math.min(1, k * leak * 1.3 + (c.it.star >= 4 ? 0.15 : 0));
+}
+
+// ---------- 版面 ----------
+let cards = [];
+function layout() {
+  const W = innerWidth, H = innerHeight, land = W > H * 1.05;
+  const rows = P.n === 1 ? [1] : land ? [5, 5] : [3, 4, 3];
+  const maxC = Math.max(...rows), gap = P.n === 1 ? 0 : Math.max(8, Math.min(W, H) * 0.022);
+  let cw = (W - 32 - gap * (maxC - 1)) / maxC;
+  const ch = (H * (P.n === 1 ? 0.56 : 0.68) - gap * (rows.length - 1)) / rows.length;
+  cw = Math.min(cw, (ch * 5) / 7, P.n === 1 ? 320 : 170);
+  const hh = (cw * 7) / 5, totalH = rows.length * hh + (rows.length - 1) * gap;
+  let k = 0, y = H * 0.5 - totalH / 2;
+  rows.forEach((cnt) => {
+    const rowW = cnt * cw + (cnt - 1) * gap;
+    for (let j = 0; j < cnt; j++, k++) {
+      const c = cards[k]; if (!c) continue;
+      const x = W / 2 - rowW / 2 + j * (cw + gap);
+      c.root.style.width = cw + "px";
+      c.root.style.left = x + "px"; c.root.style.top = y + "px";
+      c.rect = { x, y, w: cw, h: hh };
+    }
+    y += hh + gap;
+  });
+  return { cw, hh };
+}
+
+// ---------- 發牌 ----------
+async function deal() {
+  cards = list.map(makeCard);
+  const { cw } = layout();
+  addEventListener("resize", layout);
+  const fromY = innerHeight + 40;
+  await Promise.all(cards.map((c, i) => {
+    const r = c.rect;
+    const dx = innerWidth / 2 - (r.x + r.w / 2), dy = fromY - r.y;
+    return P.anim(c.root, [
+      { transform: `translate(${dx}px,${dy}px) rotate(${(i % 2 ? 1 : -1) * 25}deg) scale(.7)`, opacity: 0 },
+      { opacity: 1, offset: 0.3 },
+      { transform: "none", opacity: 1 },
+    ], { duration: P.n === 1 ? 650 : 520, delay: i * 70, easing: "cubic-bezier(.2,.9,.25,1.05)" }).then(() => {
+      i % 3 === 0 && P.sfx.paper();
+    });
+  }));
+  cards.forEach((c) => c.root.getAnimations().forEach((a) => a.cancel()));
+  wire();
+}
+
+// ---------- 掀牌（單抽，以及十連裡的 4★／5★） ----------
+function attachDrag(c) {
+  let sx = 0, sy = 0, st = 0, a0 = 0, drag = false, moved = 0, lastX = 0, vx = 0, lt = 0;
+  c.root.addEventListener("pointerdown", (e) => {
+    if (c.done || c.busy) return;
+    // 十連：還沒被劃過的 4★／5★ 不攔手勢，讓「一路劃過去」可以從任何一張開始
+    if (P.n === 10 && !c.lifted) return;
+    e.stopPropagation();
+    c.root.setPointerCapture(e.pointerId);
+    drag = true; sx = lastX = e.clientX; sy = e.clientY; st = lt = performance.now(); a0 = c.a; moved = 0; vx = 0;
+    c.root.style.cursor = "grabbing";
+    c.root.classList.toggle("lift", c.it.star >= 5);
+    P.anim(c.root, [{ transform: "none" }, { transform: "translateY(-6px) scale(1.04)" }], { duration: 160 });
+    if (c.special) P.sfx.tone(c.it.star >= 5 ? 196 : 262, 0.5, "sine", 0.05, c.it.star >= 5 ? 392 : 523);
+  });
+  c.root.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy, t = performance.now();
+    moved = Math.max(moved, Math.hypot(dx, dy));
+    vx = (e.clientX - lastX) / Math.max(1, t - lt); lastX = e.clientX; lt = t;
+    let a = a0 + (dx / (c.rect.w * 1.1)) * 180;
+    a = Math.max(-178, Math.min(178, a));
+    // 5★ 第一次：最多只讓你掀到 70°，再拖就被彈回去
+    if (c.resist && Math.abs(a) > 62) { drag = false; bounce(c); return; }
+    setAngle(c, a, Math.max(-14, Math.min(14, (-dy / c.rect.h) * 22)));
+    if (Math.abs(a) > 30 && !c._tick) { c._tick = 1; P.sfx.paper(); }
+  });
+  const up = () => {
+    if (!drag) return;
+    drag = false; c.root.style.cursor = "";
+    c.root.classList.remove("lift");
+    P.anim(c.root, [{ transform: "translateY(-6px) scale(1.04)" }, { transform: "none" }], { duration: 200 });
+    const fling = Math.abs(vx) > 0.6 && Math.sign(vx) === Math.sign(c.a || vx);
+    if (moved < 8) return flipTo(c, 1); // 點一下也能翻（無障礙）
+    if (Math.abs(c.a) > 85 || fling) flipTo(c, Math.sign(c.a || vx));
+    else tween(420, (k) => setAngle(c, c.a * (1 - k), c.tilt * (1 - k)), ease.back).then(() => setAngle(c, 0, 0));
+  };
+  c.root.addEventListener("pointerup", up);
+  c.root.addEventListener("pointercancel", up);
+}
+// 5★ 的「抵抗」：被彈回來、心跳兩下、四周暗下來、光變紫。第二次才翻得過去。
+async function bounce(c) {
+  c.busy = true; c.resist = 0;
+  c.root.classList.remove("lift");
+  const a = c.a;
+  P.sfx.thump(); P.buzz(40);
+  setTimeout(() => { P.sfx.thump(); P.buzz(40); }, 300);
+  P.anim(dim, [{ opacity: 0 }, { opacity: 0.72 }], { duration: 700 });
+  await tween(520, (k) => setAngle(c, a * (1 - k), c.tilt * (1 - k)), ease.back);
+  setAngle(c, 0, 0);
+  c.glow.getAnimations().forEach((x) => x.cancel());
+  c.glow.style.opacity = 0.9;
+  c.rays.style.opacity = 0.35;
+  const r = c.rect;
+  P.fx.ring(r.x + r.w / 2, r.y + r.h / 2, { color: P.STAR[5], r0: r.w * 0.3, r1: r.w * 1.4, life: 50, width: 4 });
+  hint.set("它在抵抗。再掀一次");
+  c.busy = false;
+}
+async function flipTo(c, dir) {
+  if (c.done) return;
+  if (c.resist) {
+    // 點一下翻 5★：先演一次抵抗，再自己翻過去
+    c.busy = true;
+    await tween(260, (k) => setAngle(c, 58 * k * dir, 0));
+    await bounce(c);
+    await P.wait(380);
+    c.busy = true;
+  }
+  c.done = true; c.busy = true;
+  c.root.classList.add("done");
+  const from = c.a, to = 180 * (dir || 1);
+  await tween(c.special ? 520 : 300, (k) => setAngle(c, from + (to - from) * k, c.tilt * (1 - k)), c.special ? ease.inOut : ease.out);
+  revealFx(c);
+}
+
+// 翻開後的演出：星數越高越大，但都很短（< 1 秒），不拖玩家
+function revealFx(c) {
+  const it = c.it, r = c.rect, x = r.x + r.w / 2, y = r.y + r.h / 2, col = P.color(it);
+  P.sfx.reveal(it.star);
+  if (it.star >= 3) P.fx.burst(x, y, { color: [col, "#fff6dc"], count: it.star >= 5 ? 90 : it.star >= 4 ? 48 : 16, speed: it.star >= 4 ? 7 : 4, size: it.star >= 4 ? 2.6 : 1.8, jitter: r.w * 0.3, life: 60 });
+  if (it.star >= 4) {
+    P.fx.ring(x, y, { color: col, r0: r.w * 0.4, r1: Math.max(innerWidth, innerHeight) * 0.6, width: 8, life: 45 });
+    P.anim(c.rays, [{ opacity: c.rays.style.opacity || 0 }, { opacity: it.star >= 5 ? 0.6 : 0.4 }], { duration: 500 });
+    c.glow.getAnimations().forEach((x) => x.cancel());
+    c.glow.style.opacity = 1;
+    P.el("div", "pc-sweep", null, c.ft.firstChild);
+    P.anim(c.root, [{ transform: "scale(1)" }, { transform: "scale(1.1)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 600, easing: "ease-out" });
+    P.buzz(it.star >= 5 ? [30, 40, 60] : 30);
+  } else {
+    P.anim(c.root, [{ transform: "scale(1)" }, { transform: "scale(1.05)", offset: 0.4 }, { transform: "scale(1)" }], { duration: 260 });
+  }
+  if (P.n === 1 && it.star >= 4) P.label(it, 1);
+  checkAll();
+}
+
+// ---------- 十連：一路劃過去 ----------
+function wire() {
+  if (P.n === 1) {
+    attachDrag(cards[0]);
+    return;
+  }
+  cards.filter((c) => c.special).forEach(attachDrag);
+  let on = false, lastX = 0, step = 0;
+  stage.addEventListener("pointerdown", (e) => { on = true; lastX = e.clientX; stage.setPointerCapture(e.pointerId); sweep(e); });
+  stage.addEventListener("pointermove", (e) => on && sweep(e));
+  const off = () => (on = false);
+  stage.addEventListener("pointerup", off);
+  stage.addEventListener("pointercancel", off);
+  function sweep(e) {
+    const x = e.clientX, y = e.clientY, dir = x >= lastX ? 1 : -1;
+    lastX = x;
+    for (const c of cards) {
+      const r = c.rect;
+      if (c.done || x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) continue;
+      if (c.special) {
+        if (!c.lifted) {
+          // 劃過 4★／5★：浮起來、發光、抖一下，但不翻
+          c.lifted = true;
+          c.root.classList.add("lift");
+          setTimeout(() => c.root.classList.remove("lift"), 500);
+          c.glow.getAnimations().forEach((a) => a.cancel());
+          c.glow.style.opacity = 0.8;
+          P.sfx.tone(c.it.star >= 5 ? 196 : 294, 0.6, "sine", 0.06, c.it.star >= 5 ? 98 : 0);
+          P.buzz(20);
+          hint.set("發光的牌，要你親手掀開");
+        }
+        continue;
+      }
+      c.done = true;
+      c.root.classList.add("done");
+      P.sfx.step(step++);
+      tween(280, (k) => setAngle(c, 180 * dir * k, 0)).then(() => revealFx(c));
+    }
+  }
+}
+
+let finished = false;
+function checkAll() {
+  if (finished || !cards.every((c) => c.done)) return;
+  finished = true;
+  hint.set("點一下看結果");
+  setTimeout(() => addEventListener("pointerdown", () => finish(false), { once: true }), 500);
+}
+function finish(skipped) {
+  if (skipped) cards.forEach((c) => { c.done = true; setAngle(c, 180, 0); });
+  P.summary(list);
+}
+deal();
+</script>
+</body>
+</html>
