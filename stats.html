@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9ZCSdmJ9KJQfhcptL3InM9vYRECH7nLYv2PvreBxczM='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c3abjuDCqbIfn1WnGbqeOaUmoAadgV0hsaYmd3QMyf8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -53,6 +53,19 @@
   .vaxis { display: flex; justify-content: space-between; font-size: .7rem; color: var(--dim); margin-top: 4px; }
   .vplat { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: .86rem; }
   .vplat b { color: var(--gold); font-variant-numeric: tabular-nums; }
+  /* 公告與伺服器設定（2026-12-07，docs/notices-2026-12-07.md） */
+  #ops { margin-top: 22px; display: grid; gap: 14px; }
+  #ops h3 { margin: 12px 0 6px; font-size: .92rem; color: var(--text); }
+  .ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+  .ops-grid label, .ops-row label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--dim); }
+  .ops-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0; }
+  .ops-row label.ck { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: .86rem; }
+  #ops textarea { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 64px; resize: vertical; width: 100%; }
+  #ops input:not([type=checkbox]), #ops select { width: 100%; }
+  .ops-st { font-size: .78rem; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; }
+  .ops-st.live { color: var(--good); } .ops-st.soon { color: var(--sim); } .ops-st.over { color: var(--dim); }
+  .ops-msg { font-size: .86rem; margin-left: 6px; }
+  #ops td { white-space: normal; }
 </style>
 </head>
 <body>
@@ -76,6 +89,7 @@
   </div>
   <div class="legend"><span style="--c: var(--gold)">玩家勝率</span><span style="--c: var(--sim)">模擬勝率（v1.11）</span><span style="--c: #8fc79a55">目標 45–55%</span><span>灰色：樣本少於 20 局</span></div>
   <div id="out"><div class="msg">先用開發者 Email 登入，再按「讀取」。</div></div>
+  <div id="ops"></div>
 </main>
 <script>
 // 防點擊劫持：GitHub Pages 不能設 frame-ancestors／X-Frame-Options（meta 的 CSP 也不支援），被別的網站嵌進框架時整頁不顯示
@@ -230,7 +244,7 @@ function renderVisits(v) {
 }
 async function load() {
   const out = $("#out");
-  if (token) loadVisits();
+  if (token) loadVisits(), loadOps();
   if (!token) { out.innerHTML = `<div class="msg err">請先用開發者 Email 登入。</div>`; return; }
   out.innerHTML = `<div class="msg">讀取中…</div>`;
   const r = await call("/rest/v1/rpc/menon_stats", { p_days: +$("#days").value, p_ver: $("#ver").value || null }, token);
@@ -279,6 +293,145 @@ function render(d) {
   h += `</div><p class="sub" style="margin-top:14px">資料從 ${esc(new Date(d.since).toLocaleDateString())} 起。點表頭可以排序。勝率只在樣本夠多（約 100 局以上）時才可靠。</p>`;
   $("#out").innerHTML = h; sortable($("#out"));
 }
+// ── 公告與伺服器設定（2026-12-07，docs/notices-2026-12-07.md；supabase/migrations/2026-12-07_notices.sql）──
+// 開發者限定：menon_ops_get／menon_ops_notice_save／menon_ops_notice_delete／menon_ops_config_set（函式內檢查 menon_is_dev）
+const OPS_LANGS = [["zh", "正體中文"], ["en", "English"], ["zhs", "简体中文"], ["ja", "日本語"], ["ko", "한국어"], ["es", "Español"]];
+const OPS_KIND = { notice: "公告", event: "活動", maint: "維護", update: "更新" };
+let ops = null, opsEdit = null;
+// datetime-local ↔ ISO（用這台電腦的時區）
+const toLocal = (v) => { if (!v) return ""; const d = new Date(v); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+const fromLocal = (v) => (v ? new Date(v).toISOString() : null);
+const opsVal = (id) => ($("#" + id) || {}).value || "";
+const opsCk = (id) => !!($("#" + id) || {}).checked;
+async function loadOps() {
+  const box = $("#ops");
+  box.innerHTML = `<section><h2>公告與伺服器設定</h2><div class="sub">讀取中…</div></section>`;
+  const r = await call("/rest/v1/rpc/menon_ops_get", {}, token);
+  if (!r.ok || !r.json) {
+    const why = r.status === 403 ? "這個帳號沒有權限（不在 menon_devs 開發者名單裡）。" : r.status === 404 ? "還沒在 Supabase 執行 supabase/migrations/2026-12-07_notices.sql。" : `讀取失敗（${r.status}）。`;
+    box.innerHTML = `<section><h2>公告與伺服器設定</h2><div class="sub err">${esc(why)}</div></section>`;
+    return;
+  }
+  ops = r.json; renderOps();
+}
+function opsState(n) {
+  const now = Date.now(), s = Date.parse(n.starts_at), e = n.ends_at ? Date.parse(n.ends_at) : Infinity;
+  return s > now ? ["soon", "未開始"] : e <= now ? ["over", "已結束"] : ["live", "顯示中"];
+}
+function renderOps() {
+  const c = ops.config || {}, m = c.maintenance || {}, v = c.version || {}, st = c.store || {}, f = c.flags || {};
+  const vin = (k, p) => `<label>${k === "min" ? "最低" : "最新"}（${p}）<input id="v-${k}-${p}" placeholder="例如 4.11.0" value="${esc(((v[k] || {})[p]) || "")}"></label>`;
+  const rows = (ops.notices || []).map((n) => {
+    const [cls, label] = opsState(n);
+    return `<tr><td class="n">${esc(n.id)}</td><td>${esc(OPS_KIND[n.kind] || n.kind)}</td><td>${esc((n.title || {}).zh || (n.title || {}).en || "")}</td>
+      <td>${n.popup ? "跳出" : ""}${n.pinned ? " 置頂" : ""}</td><td>${esc((n.platforms || []).join("、") || "全部")}</td>
+      <td>${esc(toLocal(n.starts_at).replace("T", " "))} → ${n.ends_at ? esc(toLocal(n.ends_at).replace("T", " ")) : "不結束"}</td>
+      <td><span class="ops-st ${cls}">${label}</span></td>
+      <td><button data-ops="edit" data-id="${esc(n.id)}">編輯</button> <button data-ops="del" data-id="${esc(n.id)}">刪除</button></td></tr>`;
+  }).join("");
+  $("#ops").innerHTML = `
+  <section><h2>伺服器設定</h2>
+    <div class="sub">改完按各區的「儲存」，玩家下次開遊戲（或回到遊戲、最多 10 分鐘）就會讀到。</div>
+    <h3>維護</h3>
+    <div class="ops-row"><label class="ck"><input type="checkbox" id="m-on" ${m.on ? "checked" : ""}>維護中</label>
+      <label class="ck"><input type="checkbox" id="m-block" ${m.block ? "checked" : ""}>擋住整個遊戲（不勾＝只跳通知，遊戲照常玩）</label></div>
+    <div class="ops-grid"><label>預計結束（可空）<input type="datetime-local" id="m-until" value="${esc(toLocal(m.until))}"></label></div>
+    <div class="ops-grid">${OPS_LANGS.slice(0, 2).map(([l, nm]) => `<label>說明（${nm}）<textarea id="m-msg-${l}">${esc((m.msg || {})[l] || "")}</textarea></label>`).join("")}</div>
+    <div class="ops-row"><button data-ops="save-maint">儲存維護</button><span class="ops-msg" id="msg-maint"></span></div>
+    <h3>版本</h3>
+    <div class="sub">最低版本：低於它的玩家會被擋住、要求更新。最新版本：低於它的 App 玩家會看到一次「有新版本」。空白＝不檢查。</div>
+    <div class="ops-grid">${["ios", "android", "web"].map((p) => vin("min", p)).join("")}${["ios", "android"].map((p) => vin("latest", p)).join("")}</div>
+    <div class="ops-row"><button data-ops="save-ver">儲存版本</button><span class="ops-msg" id="msg-ver"></span></div>
+    <h3>商店網址</h3>
+    <div class="ops-grid"><label>App Store<input id="s-ios" placeholder="https://apps.apple.com/app/id…" value="${esc(st.ios || "")}"></label>
+      <label>Google Play<input id="s-android" placeholder="https://play.google.com/store/apps/details?id=io.github.tg4424.menon" value="${esc(st.android || "")}"></label></div>
+    <div class="ops-row"><button data-ops="save-store">儲存網址</button><span class="ops-msg" id="msg-store"></span></div>
+    <h3>遠端開關（JSON）</h3>
+    <textarea id="flags">${esc(JSON.stringify(f, null, 2))}</textarea>
+    <div class="ops-row"><button data-ops="save-flags">儲存開關</button><span class="ops-msg" id="msg-flags"></span></div>
+  </section>
+  <section><h2>公告</h2>
+    <div class="ops-row"><button data-ops="new">＋ 新增公告</button></div>
+    <div id="ops-form"></div>
+    ${rows ? `<table><thead><tr><th>#</th><th>種類</th><th>標題</th><th></th><th>平台</th><th>期間</th><th>狀態</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="sub">還沒有公告。</div>`}
+  </section>`;
+  opsEdit && opsForm(opsEdit);
+}
+function opsForm(n) {
+  opsEdit = n;
+  const pl = n.platforms || [];
+  $("#ops-form").innerHTML = `<section style="margin:8px 0 14px">
+    <h2>${n.id ? "編輯公告 #" + esc(n.id) : "新增公告"}</h2>
+    <div class="ops-grid">
+      <label>種類<select id="n-kind">${Object.entries(OPS_KIND).map(([k, t]) => `<option value="${k}" ${n.kind === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>開始<input type="datetime-local" id="n-start" value="${esc(toLocal(n.starts_at || new Date()))}"></label>
+      <label>結束（可空）<input type="datetime-local" id="n-end" value="${esc(toLocal(n.ends_at))}"></label>
+      <label>連結（https，可空）<input id="n-link" value="${esc(n.link || "")}"></label>
+    </div>
+    <div class="ops-row"><label class="ck"><input type="checkbox" id="n-popup" ${n.popup ? "checked" : ""}>開遊戲時自動跳出</label>
+      <label class="ck"><input type="checkbox" id="n-pinned" ${n.pinned ? "checked" : ""}>置頂</label>
+      <span class="sub">平台（都不勾＝全部）：</span>${["web", "ios", "android"].map((p) => `<label class="ck"><input type="checkbox" id="n-pl-${p}" ${pl.includes(p) ? "checked" : ""}>${p}</label>`).join("")}</div>
+    <div class="sub">標題至少填一種語言（80 字內）；沒填的語言會依序用 正體中文 → English 顯示。內文純文字，換行照排，https 網址會變成連結。</div>
+    ${OPS_LANGS.map(([l, nm]) => `<div class="ops-grid" style="margin-top:6px"><label>標題（${nm}）<input id="n-title-${l}" maxlength="80" value="${esc((n.title || {})[l] || "")}"></label><label style="grid-column: span 2">內文（${nm}）<textarea id="n-body-${l}">${esc((n.body || {})[l] || "")}</textarea></label></div>`).join("")}
+    <div class="ops-row"><button data-ops="save-notice">儲存公告</button><button data-ops="cancel">取消</button><span class="ops-msg" id="msg-notice"></span></div>
+  </section>`;
+}
+const opsSay = (id, ok, text) => { const e = $("#msg-" + id); if (e) { e.className = "ops-msg " + (ok ? "high" : "err"); e.textContent = text; } };
+async function opsSave(key, value, id) {
+  const r = await call("/rest/v1/rpc/menon_ops_config_set", { p_key: key, p_value: value }, token);
+  if (!r.ok) return opsSay(id, false, "儲存失敗（" + r.status + "）" + ((r.json && r.json.message) ? "：" + r.json.message : ""));
+  ops.config[key] = value; opsSay(id, true, "已儲存 " + new Date().toLocaleTimeString());
+}
+const verOk = (x) => !x || /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(x);
+$("#ops").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-ops]"); if (!b) return;
+  const act = b.dataset.ops, find = () => (ops.notices || []).find((n) => String(n.id) === b.dataset.id);
+  if (act === "save-maint") {
+    const msg = {}; for (const [l] of OPS_LANGS.slice(0, 2)) { const t = opsVal("m-msg-" + l).trim(); if (t) msg[l] = t; }
+    // 其他語言的說明（在 Supabase 直接改的）不要被蓋掉
+    for (const [l, t] of Object.entries((ops.config.maintenance || {}).msg || {})) if (!(l in msg) && !["zh", "en"].includes(l)) msg[l] = t;
+    return opsSave("maintenance", { on: opsCk("m-on"), block: opsCk("m-block"), until: fromLocal(opsVal("m-until")), msg }, "maint");
+  }
+  if (act === "save-ver") {
+    const v = { min: {}, latest: {} };
+    for (const k of ["min", "latest"]) for (const p of ["ios", "android", "web"]) { const x = opsVal(`v-${k}-${p}`).trim(); if (!verOk(x)) return opsSay("ver", false, `版本格式要像 4.11.0：${x}`); v[k][p] = x || null; }
+    return opsSave("version", v, "ver");
+  }
+  if (act === "save-store") {
+    const s = { ios: opsVal("s-ios").trim() || null, android: opsVal("s-android").trim() || null };
+    if (Object.values(s).some((x) => x && !/^https:\/\/[^\s<>"]+$/.test(x))) return opsSay("store", false, "網址要用 https:// 開頭");
+    return opsSave("store", s, "store");
+  }
+  if (act === "save-flags") {
+    let f; try { f = JSON.parse(opsVal("flags") || "{}"); } catch (x) { return opsSay("flags", false, "JSON 格式不對：" + x.message); }
+    if (!f || typeof f !== "object" || Array.isArray(f)) return opsSay("flags", false, "要是 { … } 物件");
+    return opsSave("flags", f, "flags");
+  }
+  if (act === "new") return opsForm({ kind: "notice", title: {}, body: {} });
+  if (act === "cancel") { opsEdit = null; $("#ops-form").innerHTML = ""; return; }
+  if (act === "edit") { const n = find(); n && opsForm(n); return $("#ops-form").scrollIntoView({ block: "start" }); }
+  if (act === "del") {
+    const n = find(); if (!n) return;
+    if (!confirm(`刪除公告 #${n.id}「${(n.title || {}).zh || (n.title || {}).en || ""}」？刪了不能復原。`)) return;
+    const r = await call("/rest/v1/rpc/menon_ops_notice_delete", { p_id: n.id }, token);
+    if (!r.ok) return alert("刪除失敗（" + r.status + "）");
+    return loadOps();
+  }
+  if (act === "save-notice") {
+    const title = {}, body = {};
+    for (const [l] of OPS_LANGS) { const t = opsVal("n-title-" + l).trim(), d = opsVal("n-body-" + l).trim(); if (t) title[l] = t; if (d) body[l] = d; }
+    if (!Object.keys(title).length) return opsSay("notice", false, "標題至少填一種語言");
+    const link = opsVal("n-link").trim();
+    if (link && !/^https:\/\/[^\s<>"]+$/.test(link)) return opsSay("notice", false, "連結要用 https:// 開頭");
+    const start = fromLocal(opsVal("n-start")), end = fromLocal(opsVal("n-end"));
+    if (end && start && end <= start) return opsSay("notice", false, "結束要在開始之後");
+    const platforms = ["web", "ios", "android"].filter((p) => opsCk("n-pl-" + p));
+    const p = { id: opsEdit && opsEdit.id ? opsEdit.id : null, kind: opsVal("n-kind"), title, body, popup: opsCk("n-popup"), pinned: opsCk("n-pinned"), platforms: platforms.length ? platforms : null, link: link || null, starts_at: start, ends_at: end };
+    const r = await call("/rest/v1/rpc/menon_ops_notice_save", { p }, token);
+    if (!r.ok) return opsSay("notice", false, "儲存失敗（" + r.status + "）" + ((r.json && r.json.message) ? "：" + r.json.message : ""));
+    opsEdit = null; return loadOps();
+  }
+});
 $("#go").addEventListener("click", load);
 $("#send").addEventListener("click", sendCode);
 $("#verify").addEventListener("click", verify);
