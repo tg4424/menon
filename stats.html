@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c3abjuDCqbIfn1WnGbqeOaUmoAadgV0hsaYmd3QMyf8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O8C6evJ4MhVMWgW40Wop9zqWokZsOQBk7wTF6kdDkI4='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -55,6 +55,18 @@
   .vplat b { color: var(--gold); font-variant-numeric: tabular-nums; }
   /* 公告與伺服器設定（2026-12-07，docs/notices-2026-12-07.md） */
   #ops { margin-top: 22px; display: grid; gap: 14px; }
+  /* 玩家回饋（2026-12-10，docs/feedback-2026-12-10.md） */
+  #fb { margin-top: 22px; }
+  .fb-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .fb-filter button.on { border-color: var(--gold); color: var(--gold); }
+  .fb-item { border: 1px solid #ffffff1f; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .fb-item.st-new { border-color: var(--gold); }
+  .fb-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; color: var(--dim); }
+  .fb-meta b { color: var(--text); }
+  .fb-body { white-space: pre-wrap; word-break: break-word; margin: 8px 0; line-height: 1.55; }
+  .fb-ctx { font-size: .74rem; color: var(--dim); word-break: break-all; }
+  .fb-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  .fb-act input { flex: 1 1 180px; min-width: 0; }
   #ops h3 { margin: 12px 0 6px; font-size: .92rem; color: var(--text); }
   .ops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
   .ops-grid label, .ops-row label { display: flex; flex-direction: column; gap: 3px; font-size: .8rem; color: var(--dim); }
@@ -90,6 +102,7 @@
   <div class="legend"><span style="--c: var(--gold)">玩家勝率</span><span style="--c: var(--sim)">模擬勝率（v1.11）</span><span style="--c: #8fc79a55">目標 45–55%</span><span>灰色：樣本少於 20 局</span></div>
   <div id="out"><div class="msg">先用開發者 Email 登入，再按「讀取」。</div></div>
   <div id="ops"></div>
+  <div id="fb"></div>
 </main>
 <script>
 // 防點擊劫持：GitHub Pages 不能設 frame-ancestors／X-Frame-Options（meta 的 CSP 也不支援），被別的網站嵌進框架時整頁不顯示
@@ -244,7 +257,7 @@ function renderVisits(v) {
 }
 async function load() {
   const out = $("#out");
-  if (token) loadVisits(), loadOps();
+  if (token) loadVisits(), loadOps(), loadFb();
   if (!token) { out.innerHTML = `<div class="msg err">請先用開發者 Email 登入。</div>`; return; }
   out.innerHTML = `<div class="msg">讀取中…</div>`;
   const r = await call("/rest/v1/rpc/menon_stats", { p_days: +$("#days").value, p_ver: $("#ver").value || null }, token);
@@ -430,6 +443,65 @@ $("#ops").addEventListener("click", async (e) => {
     const r = await call("/rest/v1/rpc/menon_ops_notice_save", { p }, token);
     if (!r.ok) return opsSay("notice", false, "儲存失敗（" + r.status + "）" + ((r.json && r.json.message) ? "：" + r.json.message : ""));
     opsEdit = null; return loadOps();
+  }
+});
+// ── 玩家回饋（2026-12-10，docs/feedback-2026-12-10.md；supabase/migrations/2026-12-10_feedback.sql）──
+// 開發者限定：menon_ops_feedback_list／menon_ops_feedback_set（函式內檢查 menon_is_dev）
+const FB_KIND = { bug: "錯誤", idea: "建議", balance: "難度平衡", story: "故事文字", other: "其他" };
+const FB_ST = [["new", "新的"], ["read", "看過"], ["todo", "要做"], ["done", "做完"], ["wontfix", "不做"]];
+const FB_PLAT = { web: "網頁", ios: "iOS", android: "Android" };
+let fbData = null, fbFilter = "";
+async function loadFb() {
+  const box = $("#fb");
+  box.innerHTML = `<section><h2>玩家回饋</h2><div class="sub">讀取中…</div></section>`;
+  const r = await call("/rest/v1/rpc/menon_ops_feedback_list", { p_status: fbFilter, p_limit: 300 }, token);
+  if (!r.ok || !r.json) {
+    const why = r.status === 403 ? "這個帳號沒有權限（不在 menon_devs 開發者名單裡）。" : r.status === 404 ? "還沒在 Supabase 執行 supabase/migrations/2026-12-10_feedback.sql。" : `讀取失敗（${r.status || "連不上"}）。`;
+    box.innerHTML = `<section><h2>玩家回饋</h2><div class="sub err">${esc(why)}</div></section>`;
+    return;
+  }
+  fbData = r.json; renderFb();
+}
+function renderFb() {
+  const c = fbData.counts || {}, all = Object.values(c).reduce((a, b) => a + (+b || 0), 0);
+  const tabs = [["", "全部", all], ...FB_ST.map(([k, l]) => [k, l, +c[k] || 0])]
+    .map(([k, l, n]) => `<button data-fb="filter" data-v="${esc(k)}" class="${k === fbFilter ? "on" : ""}">${esc(l)} ${n}</button>`).join("");
+  const items = (fbData.items || []).map((x) => {
+    const ctx = x.ctx && Object.keys(x.ctx).length ? Object.entries(x.ctx).map(([k, v]) => `${esc(k)}=${esc(v)}`).join("　") : "";
+    const sts = FB_ST.map(([k, l]) => `<button data-fb="st" data-id="${esc(x.id)}" data-v="${esc(k)}" class="${k === x.status ? "on" : ""}">${esc(l)}</button>`).join("");
+    return `<div class="fb-item st-${esc(x.status)}">
+      <div class="fb-meta"><b>#${esc(x.id)} ${esc(FB_KIND[x.kind] || x.kind)}</b>
+        <span>${esc(new Date(x.created_at).toLocaleString())}</span>
+        ${x.rating ? `<span>好玩：${"★".repeat(+x.rating || 0)}</span>` : ""}
+        <span>${esc(x.ver || "?")}・${esc(FB_PLAT[x.platform] || x.platform || "?")}・${esc(x.lang || "?")}</span>
+        ${x.contact ? `<span>聯絡：${esc(x.contact)}</span>` : ""}</div>
+      <div class="fb-body">${esc(x.body)}</div>
+      ${ctx ? `<div class="fb-ctx">${ctx}</div>` : ""}
+      <div class="fb-act">${sts}<input id="fb-note-${esc(x.id)}" placeholder="備註（只有你看得到）" value="${esc(x.note || "")}"><button data-fb="note" data-id="${esc(x.id)}" data-v="${esc(x.status)}">存備註</button></div>
+    </div>`;
+  }).join("");
+  $("#fb").innerHTML = `<section><h2>玩家回饋</h2><div class="sub">玩家在遊戲裡送出的意見。點狀態按鈕直接改；備註只有開發者看得到。</div>
+    <div class="fb-filter">${tabs}<button data-fb="reload">重新讀取</button></div>
+    ${items || `<div class="sub">${fbFilter ? "這個狀態沒有回饋。" : "還沒有人送回饋。"}</div>`}</section>`;
+}
+$("#fb").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-fb]");
+  if (!b) return;
+  const act = b.dataset.fb, id = +b.dataset.id, v = b.dataset.v;
+  if (act === "filter") { fbFilter = v; return loadFb(); }
+  if (act === "reload") return loadFb();
+  if (act === "st" || act === "note") {
+    const note = act === "note" ? ($("#fb-note-" + id) || {}).value || "" : null;
+    b.disabled = true;
+    const r = await call("/rest/v1/rpc/menon_ops_feedback_set", { p_id: id, p_status: v, p_note: note }, token);
+    b.disabled = false;
+    if (!r.ok || !r.json || !r.json.ok) { alert("存不進去（" + (r.status || "連不上") + "）"); return; }
+    const x = (fbData.items || []).find((i) => +i.id === id);
+    if (x) {
+      if (x.status !== v) { fbData.counts[x.status] = Math.max(0, (+fbData.counts[x.status] || 0) - 1); fbData.counts[v] = (+fbData.counts[v] || 0) + 1; }
+      x.status = v; if (note !== null) x.note = note;
+    }
+    renderFb();
   }
 });
 $("#go").addEventListener("click", load);
