@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O8C6evJ4MhVMWgW40Wop9zqWokZsOQBk7wTF6kdDkI4='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6rAWD+4Xp4BnEqe9yPVV6RMQbtJdRCayBoTO2dq9f+g='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://amzzgglrbssgeuoilcdg.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -186,16 +186,28 @@ async function sendCode() {
     catch (err) { return say(`<span class="err">${err.message === "timeout" ? "人機驗證等太久了，請檢查網路後再試一次。" : "人機驗證沒有通過，請再試一次。"}</span>`); }
   }
   const r = await call("/auth/v1/otp", body);
-  if (r.status === 0) return say(`<span class="err">連不上伺服器。</span>`);
-  if (r.status === 400 && r.json && /captcha/i.test(String(r.json.error_code || r.json.msg || ""))) return say(`<span class="err">人機驗證沒有通過，請再試一次。</span>`);
-  if (r.status === 429) return say(`<span class="err">寄得太頻繁了，請過一分鐘再試。</span>`);
-  $("#code").focus(); say("如果這個 Email 有帳號，驗證碼已經寄出。");
+  // 只有真的寄出（2xx）才說寄出；其他情況把 Supabase 回的原因照實寫出來（這頁只有開發者自己用）
+  const j = r.json || {}, code = String(j.error_code || ""), why = String(j.msg || j.error_description || j.message || j.error || "");
+  if (r.status === 0) return say(`<span class="err">連不上伺服器：${esc(r.error)}</span>`);
+  if (r.status === 400 && /captcha/i.test(code + why)) return say(`<span class="err">人機驗證沒有通過，請再試一次。</span>`);
+  if (code === "otp_disabled" || /signups? not allowed/i.test(why))
+    return say(`<span class="err">沒有寄出：這個 Email 不是登入帳號。到 Supabase 的 Authentication → Users 按「Add user」把它加進去，再把這個帳號的 user_id（Users 列表裡的 UID）加進 menon_devs 開發者名單。</span>`);
+  if (r.status === 429 || /rate.?limit/i.test(code))
+    return say(`<span class="err">沒有寄出：寄得太頻繁了。Supabase 內建的寄信服務一小時只能寄幾封，請過一陣子再試。</span>`);
+  if (!r.ok) return say(`<span class="err">沒有寄出（${esc(r.status)}${code ? " " + esc(code) : ""}）${why ? "：" + esc(why) : "。"}${r.status >= 500 ? "<br>多半是 Supabase 的寄信設定（Authentication → Emails）出了問題。" : ""}</span>`);
+  $("#code").focus();
+  say(`驗證碼已經寄出，把信裡的數字填進來。<br><span class="sub">如果信裡只有連結、沒有數字：到 Supabase 的 Authentication → Emails → Templates → Magic Link，在信件內容加上 <code>{{ .Token }}</code>。</span>`);
 }
 async function verify() {
   const email = $("#email").value.trim(), code = $("#code").value.replace(/\D/g, "");
   if (!email || !/^\d{6,10}$/.test(code)) return say(`<span class="err">請輸入 Email 和信裡的數字驗證碼。</span>`);
   const r = await call("/auth/v1/verify", { type: "email", email, token: code });
-  if (!r.ok || !r.json || !r.json.access_token) return say(`<span class="err">驗證碼不對或已過期。</span>`);
+  if (r.status === 0) return say(`<span class="err">連不上伺服器：${esc(r.error)}</span>`);
+  if (r.status === 429) return say(`<span class="err">試得太頻繁了，請過一分鐘再試。</span>`);
+  if (!r.ok || !r.json || !r.json.access_token) {
+    const j = r.json || {}, why = String(j.msg || j.error_description || j.message || "");
+    return say(`<span class="err">驗證碼不對或已過期${r.status >= 500 ? `（伺服器錯誤 ${esc(r.status)}${why ? "：" + esc(why) : ""}）` : ""}，請重新寄一次。</span>`);
+  }
   token = r.json.access_token;
   $("#who").textContent = "已登入：" + ((r.json.user && r.json.user.email) || email);
   $("#code").value = "";
